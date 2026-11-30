@@ -13,7 +13,7 @@ import {
 } from "@/lib/store";
 import { CalendarRightPanel } from "@/components/calendar/calendar-right-panel";
 import { RunwayLookCarousel } from "@/components/runway/runway-look-carousel";
-import { selectMoodRgb } from "@/lib/mood-accent";
+import { selectMoodCollection, accentToRgb } from "@/lib/mood-accent";
 
 const VIEW_CAPTIONS: Record<ViewName, [string, string]> = {
   studio: ["Collection III", "Moodboard — Terre & Or"],
@@ -199,7 +199,14 @@ export function ImagePanel() {
   // The room's primary light is the active collection's own color, not a
   // fixed blue — switching collections now visibly changes the atmosphere
   // instead of leaving every view lit the same regardless of what's open.
-  const moodRgb = useMemo(() => selectMoodRgb(collections), [collections]);
+  const moodCollection = useMemo(() => selectMoodCollection(collections), [collections]);
+  const moodRgb = accentToRgb(moodCollection?.accent);
+  // Studio is the one view framed as "this project's moodboard" (see
+  // VIEW_CAPTIONS) — once the active collection actually has a pinned
+  // photo, show it for real instead of an abstract color wash standing in
+  // for a moodboard that was never shown.
+  const coverPhoto =
+    currentView === "studio" ? moodCollection?.images?.[0]?.dataUrl : undefined;
 
   // Hidden below lg: on mobile the main content takes the full width and
   // panel-dependent views (calendar day detail) render their own inline
@@ -214,17 +221,27 @@ export function ImagePanel() {
 
   return (
     <div className="fixed right-0 top-0 z-0 hidden h-screen w-[40%] overflow-hidden lg:block">
+      {coverPhoto && (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={coverPhoto}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-70"
+        />
+      )}
       <div
         className="absolute -inset-[10%]"
         style={{
-          background: `
+          background: coverPhoto
+            ? `linear-gradient(100deg, var(--color-ink) 0%, color-mix(in srgb, ${moodRgb ? `rgb(${moodRgb})` : "var(--color-ink)"} 35%, transparent) 35%, transparent 65%), linear-gradient(0deg, var(--color-ink) 0%, transparent 45%)`
+            : `
             radial-gradient(ellipse 700px 900px at 80% 20%, rgba(${moodRgb},${moodAlpha}), transparent 55%),
             radial-gradient(ellipse 600px 700px at 25% 85%, rgba(122,46,46,${wineAlpha}), transparent 60%),
             linear-gradient(160deg, #1c1f26 0%, #100d09 55%, #1b1712 100%)
           `,
-          transform: `translate(${nx * 10}px, ${ny * 10}px) scale(1.04)`,
+          transform: coverPhoto ? undefined : `translate(${nx * 10}px, ${ny * 10}px) scale(1.04)`,
           transition: "transform 0.4s ease-out, background 1.4s ease",
-          animation: "drift 18s ease-in-out infinite alternate",
+          animation: coverPhoto ? undefined : "drift 18s ease-in-out infinite alternate",
         }}
       />
       <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-r from-ink to-transparent to-[14%]" />

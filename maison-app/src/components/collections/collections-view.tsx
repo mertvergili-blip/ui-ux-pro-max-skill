@@ -163,10 +163,13 @@ function Folder({
         <Piece pos="p1" accent={data.accent} isOpen={isOpen} onDragClose={() => setIsOpen(false)} />
         <Piece pos="p2" accent={data.accent} isOpen={isOpen} onDragClose={() => setIsOpen(false)} />
         <Piece pos="p3" accent={data.accent} isOpen={isOpen} onDragClose={() => setIsOpen(false)} />
-        {/* Lid — a radial highlight layered over the base gradient, matching
-            the bento-tile system's glow language elsewhere in the app. */}
+        {/* Lid — a real cover photo (the first pinned moodboard reference)
+            once the project has one, instead of always a flat accent
+            gradient — the folder's cover should look like what's actually
+            inside it. Falls back to the same gradient for a project with
+            no images yet. */}
         <div
-          className="absolute inset-0 rounded-[4px_8px_8px_4px] shadow-lg"
+          className="absolute inset-0 overflow-hidden rounded-[4px_8px_8px_4px] shadow-lg"
           style={{
             background: `radial-gradient(90% 90% at 100% -10%, color-mix(in srgb, ${data.accent} 55%, transparent), transparent 60%), linear-gradient(150deg, color-mix(in srgb, ${data.accent} 62%, var(--color-ink)), color-mix(in srgb, ${data.accent} 30%, var(--color-ink)) 70%)`,
             transformOrigin: "bottom",
@@ -174,6 +177,22 @@ function Folder({
             transition: "transform 0.55s cubic-bezier(.2,.9,.25,1.1)",
           }}
         >
+          {data.images?.[0] && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={data.images[0].dataUrl}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: `linear-gradient(150deg, color-mix(in srgb, ${data.accent} 45%, transparent), transparent 55%), linear-gradient(0deg, rgba(0,0,0,0.35), transparent 50%)`,
+                }}
+              />
+            </>
+          )}
           {/* The old `count` field was a fixed seed number that never
               changed as images were actually added or removed — this reads
               the real gallery length instead, so the badge never claims
