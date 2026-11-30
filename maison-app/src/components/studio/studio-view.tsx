@@ -8,6 +8,7 @@ import { CapsuleDayCard } from "@/components/studio/capsule-day-card";
 import { AnimateDigits } from "@/components/unlumen-ui/animate-digits";
 import { useUndoStore } from "@/lib/undo-toast";
 import { haptics } from "@/lib/haptics";
+import { accentToRgb } from "@/lib/mood-accent";
 
 function HeadlineReveal() {
   const words = "Bugün sakin bir gün. Bir teslim tarihi *yaklaşıyor.*".split(" ");
@@ -190,6 +191,51 @@ function TaskItem({
   );
 }
 
+// ImagePanel (the real-photo moodboard atmosphere) is desktop-only — there's
+// no 40%-width side column to put it in on a phone. Rather than mobile
+// simply never showing "this project's moodboard" at all, this is the same
+// idea collapsed into one card: the active collection's own pinned photo
+// (or its mood-color wash, with no photo yet) plus its name.
+function MobileMoodboardCard({
+  collection,
+}: {
+  collection: { name: string; status: string; accent: string; images?: { dataUrl: string }[] } | undefined;
+}) {
+  if (!collection) return null;
+  const photo = collection.images?.[0]?.dataUrl;
+  const rgb = accentToRgb(collection.accent);
+
+  return (
+    <div className="relative mb-9 h-44 w-full overflow-hidden rounded-[1.4rem] border border-white/[0.07] lg:hidden">
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `radial-gradient(120% 140% at 85% -10%, rgba(${rgb},0.45), transparent 60%), linear-gradient(165deg, #1c1f26 0%, #100d09 70%)`,
+          }}
+        />
+      )}
+      <div
+        className="absolute inset-0"
+        style={{
+          background: `linear-gradient(0deg, rgba(0,0,0,0.75) 0%, transparent 55%), linear-gradient(180deg, rgba(0,0,0,0.3) 0%, transparent 35%)`,
+        }}
+      />
+      <div className="absolute bottom-3.5 left-4 right-4">
+        <p className="mb-1 text-[9px] uppercase tracking-[2px] text-white/70">
+          {collection.status}
+        </p>
+        <p className="font-serif text-[17px] italic text-bone">
+          Moodboard — {collection.name.replace(/^Koleksiyon [IVX]+ — /, "")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function StudioView() {
   const tasks = useStore((s) => s.tasks);
   const streak = useStore((s) => s.streak);
@@ -251,6 +297,8 @@ export function StudioView() {
       </p>
 
       <HeadlineReveal />
+
+      <MobileMoodboardCard collection={deadlineCollection} />
 
       {resumeCollection && (
         <button
