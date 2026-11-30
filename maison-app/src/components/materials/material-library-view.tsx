@@ -9,6 +9,7 @@ import { dominantColorFromImage } from "@/lib/image-color";
 import { useUndoStore } from "@/lib/undo-toast";
 import { useSwipeDelete } from "@/lib/use-swipe-delete";
 import { SwipeDeleteBackdrop } from "@/components/shared/swipe-delete-backdrop";
+import { MaterialsStatsPanel } from "@/components/materials/materials-stats-panel";
 
 // Shared by every MaterialCard — lets a fabric be tagged with which
 // project(s) it's actually used in, so Collections can show "kumaşlar
@@ -511,51 +512,55 @@ export function MaterialLibraryView() {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-      className="lg:pr-14"
+      className="flex flex-col gap-10 lg:flex-row lg:pr-14"
     >
-      <p className="mb-[18px] flex items-center gap-2.5 text-[10.5px] uppercase tracking-[3.5px] text-muted">
-        <span className="h-px w-7 bg-gradient-to-r from-gold/70 to-transparent" />
-        Material Library
-      </p>
-      <h1 className="mb-1.5 font-heading text-[28px] font-normal leading-[1.12] text-[#f7f2e6] lg:text-[34px]">
-        Kumaş ve materyal arşivin.
-      </h1>
-      <p className="mb-7 max-w-[420px] text-[13.5px] leading-relaxed text-bone-dim">
-        Kullandığın ve kullanmak istediğin kumaşların kişisel veritabanı —
-        tedarikçi, maliyet, numune notları.
-      </p>
-
-      {/* Same content-aware sizing as Collections — a young archive gets a
-          few larger, width-capped cards instead of getting lost in a
-          full-width grid built for dozens of swatches. */}
-      <div
-        className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
-          materials.length <= 2
-            ? "lg:max-w-[700px] lg:grid-cols-2"
-            : "lg:grid-cols-3 xl:grid-cols-4"
-        }`}
-      >
-        <AnimatePresence mode="popLayout">
-          {materials.map((m) => (
-            <MaterialCard
-              key={m.id}
-              {...m}
-              onRemove={() => handleRemove(m.id)}
-              large={materials.length <= 2}
-            />
-          ))}
-        </AnimatePresence>
-        <AddMaterialCard large={materials.length <= 2} />
-        {materials.length === 0 &&
-          ghostExamples.map((g) => <GhostMaterialCard key={g.name} {...g} />)}
-      </div>
-      {materials.length === 0 && (
-        <p className="mt-4 max-w-[420px] text-[11.5px] leading-relaxed text-muted">
-          Örnek kartlar sadece nasıl görüneceğini gösteriyor — kaydedilmiyor,
-          aramada çıkmıyor. Kendi kumaşını eklemek için yukarıdaki{" "}
-          <span className="text-bone-dim">Kumaş Ekle</span>&apos;yi kullan.
+      <div className="min-w-0 flex-1">
+        <p className="mb-[18px] flex items-center gap-2.5 text-[10.5px] uppercase tracking-[3.5px] text-muted">
+          <span className="h-px w-7 bg-gradient-to-r from-gold/70 to-transparent" />
+          Material Library
         </p>
-      )}
+        <h1 className="mb-1.5 font-heading text-[28px] font-normal leading-[1.12] text-[#f7f2e6] lg:text-[34px]">
+          Kumaş ve materyal arşivin.
+        </h1>
+        <p className="mb-7 max-w-[420px] text-[13.5px] leading-relaxed text-bone-dim">
+          Kullandığın ve kullanmak istediğin kumaşların kişisel veritabanı —
+          tedarikçi, maliyet, numune notları.
+        </p>
+
+        {/* Same content-aware sizing as Collections — a young archive gets a
+            few larger, width-capped cards instead of getting lost in a
+            full-width grid built for dozens of swatches. */}
+        <div
+          className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${
+            materials.length <= 2
+              ? "lg:max-w-[700px] lg:grid-cols-2"
+              : "lg:grid-cols-3 xl:grid-cols-4"
+          }`}
+        >
+          <AnimatePresence mode="popLayout">
+            {materials.map((m) => (
+              <MaterialCard
+                key={m.id}
+                {...m}
+                onRemove={() => handleRemove(m.id)}
+                large={materials.length <= 2}
+              />
+            ))}
+          </AnimatePresence>
+          <AddMaterialCard large={materials.length <= 2} />
+          {materials.length === 0 &&
+            ghostExamples.map((g) => <GhostMaterialCard key={g.name} {...g} />)}
+        </div>
+        {materials.length === 0 && (
+          <p className="mt-4 max-w-[420px] text-[11.5px] leading-relaxed text-muted">
+            Örnek kartlar sadece nasıl görüneceğini gösteriyor — kaydedilmiyor,
+            aramada çıkmıyor. Kendi kumaşını eklemek için yukarıdaki{" "}
+            <span className="text-bone-dim">Kumaş Ekle</span>&apos;yi kullan.
+          </p>
+        )}
+      </div>
+
+      {materials.length > 0 && <MaterialsStatsPanel materials={materials} />}
     </motion.div>
   );
 }

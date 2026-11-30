@@ -6,6 +6,7 @@ import { useEdgeSwipeNav } from "@/lib/use-edge-swipe-nav";
 import { IntroScreen } from "@/components/intro/intro-screen";
 import { GrainOverlay } from "@/components/shared/grain-overlay";
 import { Spotlight } from "@/components/shared/spotlight";
+import { MoodAtmosphere } from "@/components/shared/mood-atmosphere";
 import { CustomCursor } from "@/components/shared/custom-cursor";
 import { ImagePanel } from "@/components/shared/image-panel";
 import { InstallPrompt } from "@/components/shared/install-prompt";
@@ -39,8 +40,10 @@ const VIEW_MAP = {
 // have a natural "atmosphere" reason to keep it the way Studio/Journal's
 // mood-driven panel does — so they get the full width instead. Path is a
 // linear timeline, not a grid, and reads better narrower, so it keeps the
-// panel. Calendar/Runway/DNA keep their own panel content unchanged.
-const FULL_WIDTH_VIEWS = new Set(["collections", "materials"]);
+// panel. Calendar/Runway keep their own panel content unchanged. DNA Map
+// is the flagship/identity view — it earns the full canvas instead of
+// fighting a captioned 40% panel for room.
+const FULL_WIDTH_VIEWS = new Set(["collections", "materials", "dna"]);
 
 export default function Home() {
   // Selectors, not a full-store destructure — this component (and everything
@@ -71,6 +74,7 @@ export default function Home() {
     <>
       <GrainOverlay />
       <Spotlight />
+      <MoodAtmosphere />
       <CustomCursor />
       <IntroScreen />
 

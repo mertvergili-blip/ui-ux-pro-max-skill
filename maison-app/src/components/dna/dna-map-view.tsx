@@ -375,7 +375,7 @@ export function DnaMapView() {
                 : "flex flex-col gap-8 lg:flex-row"
             }
           >
-        <div className="bento-tile bento-blue relative">
+        <div className="bento-tile bento-blue relative flex-1 lg:min-w-0">
           <div className="bento-orb" style={{ width: 200, height: 200, bottom: -60, right: -60 }} />
           <button
             onClick={() => setExpanded((v) => !v)}
@@ -400,7 +400,7 @@ export function DnaMapView() {
               className={
                 expanded
                   ? "h-auto w-full lg:h-[82vh] lg:w-[calc(82vh*900/560)]"
-                  : "h-auto w-full lg:h-[460px] lg:w-[620px]"
+                  : "h-auto w-full lg:h-[640px]"
               }
             >
               {graph.edges.map((e, i) => {
@@ -444,7 +444,7 @@ export function DnaMapView() {
                   <g
                     key={n.id}
                     data-node
-                    className="cursor-grab touch-none active:cursor-grabbing"
+                    className="cursor-grab touch-none transition-transform duration-200 ease-out hover:scale-110 active:cursor-grabbing active:scale-105"
                     onPointerDown={(e) => handlePointerDown(e, n.id)}
                     onPointerMove={handlePointerMove}
                     onPointerUp={(e) => handlePointerUp(e, n.id)}

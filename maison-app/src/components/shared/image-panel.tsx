@@ -13,6 +13,7 @@ import {
 } from "@/lib/store";
 import { CalendarRightPanel } from "@/components/calendar/calendar-right-panel";
 import { RunwayLookCarousel } from "@/components/runway/runway-look-carousel";
+import { selectMoodRgb } from "@/lib/mood-accent";
 
 const VIEW_CAPTIONS: Record<ViewName, [string, string]> = {
   studio: ["Collection III", "Moodboard — Terre & Or"],
@@ -133,6 +134,25 @@ function PanelInsight({ view }: { view: ViewName }) {
     );
   }
 
+  if (view === "path") {
+    const done = collections.filter((c) => c.status === "Archived").length;
+    const current = collections.find((c) => c.status !== "Archived");
+    return (
+      <div className="mb-7">
+        <p className="font-serif text-[30px] italic leading-tight text-bone">
+          {done} koleksiyon tamamlandı
+        </p>
+        <div className="my-4 ml-auto h-px w-10 bg-white/10" />
+        {current ? (
+          <InsightRow label="Şimdi" value={current.name.replace(/^Koleksiyon [IVX]+ — /, "")} />
+        ) : (
+          <InsightRow label="Sırada" value="Yeni bir koleksiyon başlat" />
+        )}
+        <InsightRow label="Arşiv" value={`${collections.length} koleksiyon toplam`} />
+      </div>
+    );
+  }
+
   if (view === "materials") {
     return (
       <div className="mb-7">
@@ -174,8 +194,12 @@ export function ImagePanel() {
   // in the same gradient — no banners, no red flashes, just weather changing.
   const deadline = useMemo(() => selectActiveDeadline(collections), [collections]);
   const urgency = useMemo(() => (deadline ? selectUrgency(deadline.date) : 0), [deadline]);
-  const blueAlpha = 0.42 - urgency * 0.28;
-  const wineAlpha = 0.34 + urgency * 0.24;
+  const moodAlpha = 0.42 - urgency * 0.22;
+  const wineAlpha = 0.3 + urgency * 0.26;
+  // The room's primary light is the active collection's own color, not a
+  // fixed blue — switching collections now visibly changes the atmosphere
+  // instead of leaving every view lit the same regardless of what's open.
+  const moodRgb = useMemo(() => selectMoodRgb(collections), [collections]);
 
   // Hidden below lg: on mobile the main content takes the full width and
   // panel-dependent views (calendar day detail) render their own inline
@@ -194,7 +218,7 @@ export function ImagePanel() {
         className="absolute -inset-[10%]"
         style={{
           background: `
-            radial-gradient(ellipse 700px 900px at 80% 20%, rgba(61,90,108,${blueAlpha}), transparent 55%),
+            radial-gradient(ellipse 700px 900px at 80% 20%, rgba(${moodRgb},${moodAlpha}), transparent 55%),
             radial-gradient(ellipse 600px 700px at 25% 85%, rgba(122,46,46,${wineAlpha}), transparent 60%),
             linear-gradient(160deg, #1c1f26 0%, #100d09 55%, #1b1712 100%)
           `,
