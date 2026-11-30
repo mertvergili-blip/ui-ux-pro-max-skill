@@ -19,6 +19,15 @@ function StatsBody({
 }) {
   const maxCount = bySupplier[0]?.[1] ?? 1;
 
+  if (materials.length === 0) {
+    return (
+      <p className="max-w-[220px] text-[12px] leading-relaxed text-muted">
+        Henüz kumaş yok. İlk kumaşını ekleyince tedarikçi dağılımı ve
+        istatistiklerin burada toplanmaya başlayacak.
+      </p>
+    );
+  }
+
   return (
     <>
       <div className="mb-7 flex gap-7">

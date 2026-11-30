@@ -560,7 +560,7 @@ export function MaterialLibraryView() {
         )}
       </div>
 
-      {materials.length > 0 && <MaterialsStatsPanel materials={materials} />}
+      <MaterialsStatsPanel materials={materials} />
     </motion.div>
   );
 }
