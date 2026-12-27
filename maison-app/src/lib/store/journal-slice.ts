@@ -1,63 +1,35 @@
 import type { StateCreator } from "zustand";
 import type { MaisonStore } from "./index";
-import type { JournalDay, MoodKey } from "./types";
-import { MOOD_ENERGY } from "./types";
-import { todayKey } from "../deadline";
+import type { JournalDay } from "./types";
 import { selectCurrentStreak, selectBestStreak } from "../streak";
 
 export interface JournalSlice {
   journalEntries: JournalDay[];
-  setTodayMood: (mood: MoodKey) => void;
-  setTodayReflection: (text: string) => void;
+  setJournalDay: (date: string, patch: Partial<Omit<JournalDay, "date">>) => void;
 
+  // Stored for the evening notification, which reads it on the server.
   streak: number;
   bestStreak: number;
 
-  // Quarterly self-review — a deliberate, manually-triggered longer-horizon
-  // reflection (vs. the always-on Weekly Editor Letter)
   quarterlyReviewText: string | null;
   quarterlyReviewGeneratedAt: number | null;
   setQuarterlyReview: (text: string) => void;
 }
 
-export function selectTodayEntry(journalEntries: JournalDay[]): JournalDay {
-  const key = todayKey();
-  return (
-    journalEntries.find((e) => e.date === key) ?? {
-      date: key,
-      mood: null,
-      reflection: "",
-    }
-  );
-}
-
-export function selectCreativeEnergy(journalEntries: JournalDay[]): string {
-  const entry = selectTodayEntry(journalEntries);
-  return entry.mood ? MOOD_ENERGY[entry.mood] : "Flowing";
+export function selectEntry(entries: JournalDay[], date: string): JournalDay {
+  return entries.find((e) => e.date === date) ?? { date, mood: null, reflection: "" };
 }
 
 export const createJournalSlice: StateCreator<MaisonStore, [], [], JournalSlice> = (set) => ({
   journalEntries: [],
-  setTodayMood: (mood) =>
+  setJournalDay: (date, patch) =>
     set((s) => {
-      const key = todayKey();
-      const existing = s.journalEntries.find((e) => e.date === key);
-      const journalEntries = existing
-        ? s.journalEntries.map((e) => (e.date === key ? { ...e, mood } : e))
-        : [...s.journalEntries, { date: key, mood, reflection: "" }];
-      return {
-        journalEntries,
-        streak: selectCurrentStreak(journalEntries),
-        bestStreak: selectBestStreak(journalEntries, s.bestStreak),
-      };
-    }),
-  setTodayReflection: (text) =>
-    set((s) => {
-      const key = todayKey();
-      const existing = s.journalEntries.find((e) => e.date === key);
-      const journalEntries = existing
-        ? s.journalEntries.map((e) => (e.date === key ? { ...e, reflection: text } : e))
-        : [...s.journalEntries, { date: key, mood: null, reflection: text }];
+      const journalEntries = [
+        ...s.journalEntries.filter((e) => e.date !== date),
+        { ...selectEntry(s.journalEntries, date), ...patch },
+      ]
+        .filter((e) => e.mood || e.reflection.trim())
+        .sort((a, b) => (a.date < b.date ? -1 : 1));
       return {
         journalEntries,
         streak: selectCurrentStreak(journalEntries),
@@ -65,8 +37,8 @@ export const createJournalSlice: StateCreator<MaisonStore, [], [], JournalSlice>
       };
     }),
 
-  streak: 12,
-  bestStreak: 12,
+  streak: 0,
+  bestStreak: 0,
 
   quarterlyReviewText: null,
   quarterlyReviewGeneratedAt: null,

@@ -1,318 +1,169 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useStore, selectActiveDeadline } from "@/lib/store";
-import { useUndoStore } from "@/lib/undo-toast";
+import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useStore, byTime, eventKey } from "@/lib/store";
+import { addDays, dateKey, format, fromKey, weekOf } from "@/lib/dates";
+import { parseCapture } from "@/lib/parse-capture";
+import { Button, IconButton, PageHeader, SectionTitle } from "@/components/ui";
+import { AddTask, TaskRow } from "@/components/today/task-row";
+import { DayEvents } from "./day-events";
 
-// A date string ("YYYY-MM-DD") parsed with the local calendar fields it was
-// built from, rather than Date parsing (which reads plain date strings as
-// UTC midnight and can land a day off depending on the viewer's timezone).
-function dateParts(dateStr: string): { day: number; month: number; year: number } {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  return { day, month: month - 1, year };
+interface Item {
+  id: string;
+  text: string;
+  kind: "event" | "task" | "deadline";
 }
 
-const DAYS_OF_WEEK = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"];
-const MONTH_NAMES = [
-  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
-];
+const ITEM_STYLE = {
+  event: "bg-chalk-soft text-chalk-deep",
+  task: "bg-sunk text-ink",
+  deadline: "bg-danger text-white",
+};
 
-function daysInMonth(month: number, year: number): number {
-  return new Date(year, month + 1, 0).getDate();
+function monthDays(month: string): string[] {
+  const start = weekOf(month)[0];
+  const next = fromKey(month);
+  next.setMonth(next.getMonth() + 1);
+  const end = addDays(dateKey(next), -1);
+  const days: string[] = [];
+  for (let d = start; d <= end || days.length % 7 !== 0; d = addDays(d, 1)) days.push(d);
+  return days;
 }
 
-// JS getDay() is Sunday-first (0-6) — this app's week starts Monday, so
-// shift it into a 0(Mon)-6(Sun) index to know how many blank cells lead
-// the grid.
-function leadingBlanks(month: number, year: number): number {
-  const jsDay = new Date(year, month, 1).getDay();
-  return (jsDay + 6) % 7;
-}
-
-// Below lg the ImagePanel (and the day-detail panel that lives in it) is
-// hidden, so the same select-a-day flow renders inline under the grid.
-function MobileDayPanel({
-  day,
-  month,
-  year,
-  monthLabel,
-  deadlineLabel,
-}: {
-  day: number;
-  month: number;
-  year: number;
-  monthLabel: string;
-  deadlineLabel?: string;
-}) {
-  const events = useStore((s) => s.calendarEvents);
-  const addCalendarEvent = useStore((s) => s.addCalendarEvent);
-  const removeCalendarEvent = useStore((s) => s.removeCalendarEvent);
-  const restoreCalendarEvent = useStore((s) => s.restoreCalendarEvent);
-  const showUndo = useUndoStore((s) => s.show);
-  const [draft, setDraft] = useState("");
-  const [adding, setAdding] = useState(false);
-
-  const dayEvents = events.filter((e) => e.day === day && e.month === month && e.year === year);
-
-  const handleRemove = (id: string) => {
-    const event = events.find((e) => e.id === id);
-    removeCalendarEvent(id);
-    if (event) showUndo("Etkinlik kaldırıldı", () => restoreCalendarEvent(event));
-  };
-
-  const handleAdd = () => {
-    if (!draft.trim()) return;
-    addCalendarEvent(day, month, year, draft.trim());
-    setDraft("");
-    setAdding(false);
-  };
-
+function AddEvent({ date }: { date: string }) {
+  const [text, setText] = useState("");
+  const [time, setTime] = useState("");
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="bento-tile bento-gold relative mt-6 px-5 py-5 lg:hidden"
+    <form
+      className="flex flex-wrap gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!text.trim()) return;
+        const parsed = time ? { text: text.trim(), time } : parseCapture(text);
+        useStore.getState().addCalendarEvent(date, parsed.text, parsed.time);
+        setText("");
+        setTime("");
+      }}
     >
-      <div className="bento-orb" style={{ width: 110, height: 110, top: -35, right: -30 }} />
-      <div>
-        <div className="relative mb-3.5 flex items-center justify-between">
-          <p className="text-[9.5px] uppercase tracking-[2.5px] text-[#e4c98f]">
-            {monthLabel} {day}
-          </p>
-          {!adding && (
-            <button
-              onClick={() => setAdding(true)}
-              className="text-[10px] uppercase tracking-[1.5px] text-white/60 transition-colors hover:text-[#e4c98f]"
-            >
-              + Ekle
-            </button>
-          )}
-        </div>
-
-        {deadlineLabel && (
-          <p className="mb-2.5 flex items-center gap-1.5 text-[13px] text-[#e4c98f]">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#e4c98f]" />
-            {deadlineLabel} teslim
-          </p>
-        )}
-
-        <div className="flex flex-col gap-2.5">
-          <AnimatePresence mode="popLayout">
-            {dayEvents.map((e) => (
-              <motion.div
-                key={e.id}
-                layout
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -8 }}
-                transition={{ duration: 0.25 }}
-                className="group flex items-center justify-between gap-2"
-              >
-                <p className="text-[13.5px] leading-relaxed text-bone">{e.text}</p>
-                <button
-                  onClick={() => handleRemove(e.id)}
-                  className="text-[9.5px] uppercase tracking-[1.5px] text-muted opacity-60 hover:text-rose"
-                >
-                  Kaldır
-                </button>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-
-          {dayEvents.length === 0 && !adding && (
-            <p className="text-[13px] italic text-muted">
-              Bu gün için bir şey planlanmadı.
-            </p>
-          )}
-
-          {adding && (
-            <div className="flex flex-col gap-2">
-              <input
-                autoFocus
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleAdd();
-                  if (e.key === "Escape") {
-                    setAdding(false);
-                    setDraft("");
-                  }
-                }}
-                placeholder="Ne planlandı?"
-                className="border-b border-white/15 bg-transparent pb-1.5 text-[13px] text-bone outline-none placeholder:text-muted focus:border-gold/50"
-              />
-              <div className="flex gap-3 text-[10px] uppercase tracking-[1.5px]">
-                <button onClick={handleAdd} className="text-gold hover:text-bone">
-                  Kaydet
-                </button>
-                <button
-                  onClick={() => {
-                    setAdding(false);
-                    setDraft("");
-                  }}
-                  className="text-muted hover:text-bone-dim"
-                >
-                  Vazgeç
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </motion.div>
+      <input aria-label="Etkinlik" value={text} onChange={(e) => setText(e.target.value)} placeholder="Etkinlik ekle" className="field min-w-0 !w-auto flex-1" />
+      <label className="flex items-center gap-2 text-[15px]">
+        Saat
+        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="field !w-auto" />
+      </label>
+      {text.trim() && <Button type="submit" variant="primary">Ekle</Button>}
+    </form>
   );
 }
 
 export function CalendarView() {
-  const selectedDay = useStore((s) => s.selectedCalendarDay);
-  const setSelectedDay = useStore((s) => s.setSelectedCalendarDay);
-  const calendarEvents = useStore((s) => s.calendarEvents);
-  const collections = useStore((s) => s.collections);
-  const viewMonth = useStore((s) => s.calendarViewMonth);
-  const viewYear = useStore((s) => s.calendarViewYear);
-  const shiftCalendarMonth = useStore((s) => s.shiftCalendarMonth);
+  const selected = useStore((s) => s.selectedDate);
+  const setSelected = useStore((s) => s.setSelectedDate);
+  const events = useStore((s) => s.calendarEvents);
+  const tasks = useStore((s) => s.tasks);
+  const projects = useStore((s) => s.collections);
+  const openProject = useStore((s) => s.openProject);
+  const today = dateKey();
+  const month = `${selected.slice(0, 7)}-01`;
 
-  const monthLabel = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+  const byDay = useMemo(() => {
+    const map = new Map<string, Item[]>();
+    const push = (day: string, item: Item) => map.set(day, [...(map.get(day) ?? []), item]);
+    projects.forEach((p) => {
+      if (p.deadlineDate && p.status !== "Archived") push(p.deadlineDate, { id: p.id, text: p.name, kind: "deadline" });
+    });
+    [...events].sort(byTime).forEach((e) =>
+      push(eventKey(e), { id: e.id, text: e.time ? `${e.time} ${e.text}` : e.text, kind: "event" })
+    );
+    tasks.forEach((t) => t.dueDate && !t.done && push(t.dueDate, { id: t.id, text: t.text, kind: "task" }));
+    return map;
+  }, [events, tasks, projects]);
 
-  const days = useMemo(() => {
-    const blanks = leadingBlanks(viewMonth, viewYear);
-    const result: (number | null)[] = Array(blanks).fill(null);
-    const total = daysInMonth(viewMonth, viewYear);
-    for (let d = 1; d <= total; d++) result.push(d);
-    return result;
-  }, [viewMonth, viewYear]);
+  const shiftMonth = (delta: number) => {
+    const d = fromKey(month);
+    d.setMonth(d.getMonth() + delta);
+    const key = dateKey(d);
+    setSelected(key.slice(0, 7) === today.slice(0, 7) ? today : key);
+  };
 
-  const eventsThisMonth = useMemo(
-    () => calendarEvents.filter((e) => e.month === viewMonth && e.year === viewYear),
-    [calendarEvents, viewMonth, viewYear]
-  );
-
-  const daysWithEvents = useMemo(
-    () => new Set(eventsThisMonth.map((e) => e.day)),
-    [eventsThisMonth]
-  );
-
-  // Same deadline Studio's "Next Deadline" card and Path's "Şimdi" section
-  // read — surfaced on its actual date here instead of being invisible on
-  // the calendar entirely.
-  const deadline = useMemo(() => selectActiveDeadline(collections), [collections]);
-  const deadlineParts = useMemo(
-    () => (deadline ? dateParts(deadline.date) : null),
-    [deadline]
-  );
-  const deadlineDayThisMonth =
-    deadlineParts && deadlineParts.month === viewMonth && deadlineParts.year === viewYear
-      ? deadlineParts.day
-      : null;
-
-  // Client-only — the server render can't know the viewer's actual date.
-  const [today, setToday] = useState<number | null>(null);
-  useEffect(() => {
-    const now = new Date();
-    if (now.getFullYear() === viewYear && now.getMonth() === viewMonth) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setToday(now.getDate());
-    } else {
-      setToday(null);
-    }
-  }, [viewMonth, viewYear]);
+  const dayEvents = events.filter((e) => eventKey(e) === selected).sort(byTime);
+  const dayTasks = tasks.filter((t) => t.dueDate === selected);
+  const deadlines = projects.filter((p) => p.deadlineDate === selected && p.status !== "Archived");
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-      className="lg:pr-14"
-    >
-      <div className="mb-5 flex items-baseline justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => shiftCalendarMonth(-1)}
-            aria-label="Önceki ay"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold/40 hover:text-gold"
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
-              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          <div>
-            <p className="font-serif text-2xl italic">{monthLabel}</p>
-            <p className="mt-1 text-[11px] text-muted">
-              {eventsThisMonth.length} kayıt · {daysWithEvents.size} gün planlı
-            </p>
-          </div>
-          <button
-            onClick={() => shiftCalendarMonth(1)}
-            aria-label="Sonraki ay"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-gold/40 hover:text-gold"
-          >
-            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
-              <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+    <>
+      <PageHeader title={format(month, { month: "long", year: "numeric" })}>
+        <div className="flex items-center gap-1">
+          <IconButton label="Önceki ay" onClick={() => shiftMonth(-1)}><ChevronLeft size={22} /></IconButton>
+          <Button onClick={() => setSelected(today)}>Bugün</Button>
+          <IconButton label="Sonraki ay" onClick={() => shiftMonth(1)}><ChevronRight size={22} /></IconButton>
         </div>
-        <p className="text-[9.5px] uppercase tracking-[3px] text-muted">
-          Rituals & Deadlines
-        </p>
-      </div>
+      </PageHeader>
 
-      <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-        {DAYS_OF_WEEK.map((d) => (
-          <div
-            key={d}
-            className="pb-1.5 text-center text-[9.5px] uppercase tracking-[1.5px] text-muted"
-          >
-            {d}
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="sheet h-fit min-w-0 overflow-hidden">
+          <div aria-hidden className="grid grid-cols-7 border-b border-rule">
+            {weekOf(today).map((d) => (
+              <span key={d} className="py-2 text-center text-[13px] text-ink-3">{format(d, { weekday: "short" })}</span>
+            ))}
           </div>
-        ))}
-        {days.map((d, i) =>
-          d === null ? (
-            <div key={`blank-${i}`} className="aspect-square opacity-30" />
-          ) : (
-            <div
-              key={d}
-              className={`relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-[3px] border text-[12.5px] transition-all duration-250 hover:-translate-y-0.5 hover:border-gold ${
-                d === selectedDay
-                  ? "border-gold bg-gold/[0.14] text-bone"
-                  : d === today
-                  ? "border-gold/40 text-bone"
-                  : "border-line text-bone-dim"
-              }`}
-              onClick={() => setSelectedDay(selectedDay === d ? null : d)}
-            >
-              <span>{d}</span>
-              {d === today && (
-                <span className="absolute left-1.5 top-1.5 h-1 w-1 rounded-full bg-gold/60" />
-              )}
-              {d === deadlineDayThisMonth && (
-                <span
-                  className="absolute inset-0 rounded-[3px] ring-1 ring-[#e4c98f]/60"
-                  title={`${deadline?.label} teslim`}
-                />
-              )}
-              {daysWithEvents.has(d) && (
-                <span className="absolute bottom-[7px] h-1 w-1 rounded-full bg-gold" />
-              )}
-            </div>
-          )
-        )}
-      </div>
+          <div className="grid grid-cols-7 gap-px bg-rule">
+            {monthDays(month).map((day) => {
+              const items = byDay.get(day) ?? [];
+              const outside = day.slice(0, 7) !== month.slice(0, 7);
+              const active = day === selected;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => setSelected(day)}
+                  aria-pressed={active}
+                  aria-label={`${format(day, { day: "numeric", month: "long", weekday: "long" })}${items.length ? `, ${items.length} kayıt` : ""}`}
+                  className={`relative flex h-[58px] min-w-0 flex-col items-center gap-1 p-1 sm:h-[104px] sm:items-stretch sm:p-1.5 ${
+                    outside ? "bg-paper text-ink-3" : "bg-sheet"
+                  } ${active ? "z-[1] outline-2 -outline-offset-2 outline-chalk" : "hover:bg-chalk-soft/50"}`}
+                >
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-[15px] tabular-nums ${
+                      day === today ? "bg-chalk font-semibold text-white" : ""
+                    }`}
+                  >
+                    {Number(day.slice(8))}
+                  </span>
+                  <span aria-hidden className="flex gap-[3px] sm:hidden">
+                    {items.slice(0, 4).map((i) => (
+                      <span key={i.id} className={`h-1.5 w-1.5 rounded-full ${i.kind === "deadline" ? "bg-danger" : i.kind === "event" ? "bg-chalk" : "bg-ink-3"}`} />
+                    ))}
+                  </span>
+                  <span aria-hidden className="hidden flex-col gap-0.5 sm:flex">
+                    {items.slice(0, items.length > 2 ? 1 : 2).map((i) => (
+                      <span key={i.id} className={`truncate rounded-[5px] px-1.5 py-0.5 text-left text-[13px] leading-snug ${ITEM_STYLE[i.kind]}`}>{i.text}</span>
+                    ))}
+                    {items.length > 2 && <span className="px-1.5 text-left text-[13px] text-ink-2">+{items.length - 1} kayıt</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-      <AnimatePresence>
-        {selectedDay && (
-          <MobileDayPanel
-            key={`${viewYear}-${viewMonth}-${selectedDay}`}
-            day={selectedDay}
-            month={viewMonth}
-            year={viewYear}
-            monthLabel={MONTH_NAMES[viewMonth]}
-            deadlineLabel={selectedDay === deadlineDayThisMonth ? deadline?.label : undefined}
-          />
-        )}
-      </AnimatePresence>
-    </motion.div>
+        <section className="min-w-0">
+          <SectionTitle>{format(selected, { day: "numeric", month: "long", weekday: "long" })}</SectionTitle>
+          <div className="flex flex-col gap-4">
+            {deadlines.map((p) => (
+              <button key={p.id} type="button" onClick={() => openProject(p.id)} className="rounded-control bg-danger px-4 py-3 text-left font-semibold text-white">
+                {p.name} teslimi
+              </button>
+            ))}
+            {dayEvents.length > 0 && <DayEvents events={dayEvents} />}
+            <AddEvent key={selected} date={selected} />
+            <div className="sheet">
+              <ul>{dayTasks.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
+              <div className={dayTasks.length ? "border-t border-rule" : ""}><AddTask dueDate={selected} /></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }

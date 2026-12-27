@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback, useEffect } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useStore } from "@/lib/store";
@@ -23,12 +23,13 @@ export function IntroScreen() {
   const dismissIntro = useStore((s) => s.dismissIntro);
   const downPos = useRef({ x: 0, y: 0 });
 
-  // First render always matches the server (introVisible true, entrance
-  // shown) — this is what skips the replay on every subsequent visit, the
-  // instant hydration finishes rather than making a daily user sit through
-  // the same multi-second entrance again and again.
+  // Nothing renders until the device flag has been read, so a returning
+  // visitor never gets a dark flash before the app.
+  const [play, setPlay] = useState(false);
   useEffect(() => {
     if (hasSeenIntro()) dismissIntro();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    else setPlay(true);
   }, [dismissIntro]);
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
@@ -48,9 +49,9 @@ export function IntroScreen() {
 
   return (
     <AnimatePresence>
-      {introVisible && (
+      {introVisible && play && (
         <motion.div
-          className="fixed inset-0 z-[100] cursor-pointer overflow-hidden bg-[#0a0906]"
+          className="intro fixed inset-0 z-[100] cursor-pointer overflow-hidden bg-[#0a0906]"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.7 }}

@@ -2,116 +2,131 @@
 
 import { useSaveStatus } from "./save-status";
 
-const LEGACY_LOCALSTORAGE_KEY = "maison-storage";
-const LOCAL_CACHE_KEY = "maison-local-cache";
-const PENDING_WRITE_KEY = "maison-pending-write";
+const CACHE_KEY = "maison-cache-v2";
+const PENDING_KEY = "maison-pending-v2";
+const DEBOUNCE_MS = 700;
 
-function cacheLocally(value: string) {
+// Nothing may be written until the saved state has been read. The store
+// boots with empty defaults, and persist() writes on every set(), so an
+// early write would replace the user's data with those defaults.
+let ready = false;
+let lastValue: string | null = null;
+let queued: string | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+let pushing: Promise<void> | null = null;
+
+function writeLocal(key: string, value: string | null) {
   try {
-    window.localStorage.setItem(LOCAL_CACHE_KEY, value);
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
   } catch {
-    // localStorage full/unavailable — nothing more we can do locally
+    // Quota or private mode: the server copy is still the source of truth.
   }
 }
 
-async function pushToServer(value: string): Promise<boolean> {
+function readLocal(key: string): string | null {
   try {
-    const parsed = JSON.parse(value);
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+async function put(value: string): Promise<boolean> {
+  try {
     const res = await fetch("/api/state", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(parsed),
+      body: value,
+      // Browsers cap keepalive bodies at 64KB.
+      keepalive: value.length < 20_000,
     });
+    if (res.status === 401) window.location.href = "/login";
     return res.ok;
   } catch {
     return false;
   }
 }
 
-// Retries the last write that failed to reach the server — fired on the
-// browser's "online" event so reconnecting silently reconciles instead of
-// requiring the user to notice and manually re-save.
-export async function flushPendingWrite() {
-  if (typeof window === "undefined") return;
-  const pending = window.localStorage.getItem(PENDING_WRITE_KEY);
-  if (!pending) return;
-  const ok = await pushToServer(pending);
-  if (ok) {
-    window.localStorage.removeItem(PENDING_WRITE_KEY);
-    useSaveStatus.getState().setStatus("saved");
+// One request at a time, always the newest value, so a slow early write can
+// never land on top of a later one.
+async function drain() {
+  while (queued !== null) {
+    const value = queued;
+    queued = null;
+    useSaveStatus.getState().setStatus("saving");
+    if (await put(value)) {
+      if (queued === null) {
+        writeLocal(PENDING_KEY, null);
+        useSaveStatus.getState().setStatus("saved");
+      }
+    } else {
+      queued ??= value;
+      useSaveStatus.getState().setStatus("error");
+      return;
+    }
   }
 }
 
-if (typeof window !== "undefined") {
-  window.addEventListener("online", flushPendingWrite);
+export function flushPendingWrite(): Promise<void> {
+  clearTimeout(timer);
+  pushing ??= drain().finally(() => {
+    pushing = null;
+  });
+  return pushing;
 }
 
-// Raw StateStorage for zustand's createJSONStorage — reads/writes the
-// persisted slice through /api/state instead of localStorage, so data
-// follows the user across devices/browsers instead of being stuck in one.
+export const hasPendingWrite = () => queued !== null || pushing !== null;
+
+export function setBaseline(value: string) {
+  lastValue = value;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => void flushPendingWrite());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushPendingWrite();
+  });
+}
+
 export const dbStorage = {
-  getItem: async (name: string): Promise<string | null> => {
-    try {
-      const res = await fetch("/api/state");
-      if (res.ok) {
-        const { data } = await res.json();
-        if (data) {
-          cacheLocally(JSON.stringify(data));
-          return JSON.stringify(data);
-        }
-      }
-    } catch {
-      // network hiccup — fall through to the local cache / legacy checks
+  getItem: async (): Promise<string | null> => {
+    // An edit that never reached the server is newer than what is there.
+    const pending = readLocal(PENDING_KEY);
+    if (pending) {
+      ready = true;
+      queued = pending;
+      void flushPendingWrite();
+      return pending;
     }
-
-    if (typeof window === "undefined") return null;
-
-    // A previous successful read/write left a local cache — better to
-    // boot from slightly-stale local data than to boot empty and look
-    // like everything was wiped.
-    const cached = window.localStorage.getItem(LOCAL_CACHE_KEY);
-    if (cached) return cached;
-
-    // One-time migration: if the DB has nothing yet but this browser has
-    // an old localStorage snapshot, seed the DB from it so it isn't lost.
-    const legacy = window.localStorage.getItem(name ?? LEGACY_LOCALSTORAGE_KEY);
-    if (!legacy) return null;
-
     try {
-      const parsed = JSON.parse(legacy);
-      await fetch("/api/state", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed),
-      });
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (res.status === 401) window.location.href = "/login";
+      if (!res.ok) throw new Error(`state ${res.status}`);
+      const { data } = await res.json();
+      ready = true;
+      if (!data) return null;
+      const value = JSON.stringify(data);
+      writeLocal(CACHE_KEY, value);
+      return value;
     } catch {
-      // migration push failed — still return the legacy value so the app boots
+      const cached = readLocal(CACHE_KEY);
+      if (!cached) throw new Error("state unavailable");
+      ready = true;
+      return cached;
     }
-    return legacy;
   },
 
-  setItem: async (name: string, value: string): Promise<void> => {
+  setItem: (_name: string, value: string): void => {
+    if (!ready || value === lastValue) return;
+    lastValue = value;
+    queued = value;
+    writeLocal(CACHE_KEY, value);
+    writeLocal(PENDING_KEY, value);
     useSaveStatus.getState().setStatus("saving");
-    cacheLocally(value);
-    const ok = await pushToServer(value);
-    if (ok) {
-      if (typeof window !== "undefined") window.localStorage.removeItem(PENDING_WRITE_KEY);
-      useSaveStatus.getState().setStatus("saved");
-    } else {
-      // Stash the write so a later reconnect (or the next successful
-      // setItem) can retry it — a dropped write shouldn't just vanish.
-      if (typeof window !== "undefined") {
-        try {
-          window.localStorage.setItem(PENDING_WRITE_KEY, value);
-        } catch {
-          // best-effort
-        }
-      }
-      useSaveStatus.getState().setStatus("error");
-    }
+    clearTimeout(timer);
+    timer = setTimeout(() => void flushPendingWrite(), DEBOUNCE_MS);
   },
 
-  removeItem: async (): Promise<void> => {
-    // Nothing in this app calls persist.clearStorage().
-  },
+  removeItem: (): void => {},
 };

@@ -1,39 +1,55 @@
 import type { StateCreator } from "zustand";
 import type { MaisonStore } from "./index";
-import type { ViewName } from "./types";
+import type { JournalTab, ProjectsTab, ViewName } from "./types";
 import { markIntroSeen } from "../intro-seen";
+import { dateKey } from "../dates";
 
 export interface ShellSlice {
   currentView: ViewName;
   setView: (view: ViewName) => void;
+  projectsTab: ProjectsTab;
+  setProjectsTab: (tab: ProjectsTab) => void;
+  journalTab: JournalTab;
+  setJournalTab: (tab: JournalTab) => void;
+  openProjectId: string | null;
+  openProject: (id: string | null) => void;
+
+  // Shared by the week tape on Bugün and the month grid on Takvim, so
+  // moving between them keeps the same day in hand.
+  selectedDate: string;
+  setSelectedDate: (date: string) => void;
+
+  captureOpen: boolean;
+  setCaptureOpen: (open: boolean) => void;
+  searchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
 
   introVisible: boolean;
   dismissIntro: () => void;
-
-  mousePos: { x: number; y: number };
-  setMousePos: (x: number, y: number) => void;
-
-  // Any fixed-position bottom sheet (currently just BottomNav's "Diğer")
-  // that occupies the same bottom-left corner the mini composer bar lives
-  // in — the composer hides itself while this is true instead of the two
-  // fighting over z-index and the sheet's items becoming unclickable.
-  bottomSheetOpen: boolean;
-  setBottomSheetOpen: (open: boolean) => void;
 }
 
 export const createShellSlice: StateCreator<MaisonStore, [], [], ShellSlice> = (set) => ({
-  currentView: "studio",
-  setView: (view) => set({ currentView: view }),
+  currentView: "today",
+  setView: (view) => set({ currentView: view, openProjectId: null }),
+  projectsTab: "projects",
+  setProjectsTab: (projectsTab) => set({ projectsTab, openProjectId: null }),
+  journalTab: "journal",
+  setJournalTab: (journalTab) => set({ journalTab }),
+  openProjectId: null,
+  openProject: (id) =>
+    set(id ? { openProjectId: id, currentView: "projects", projectsTab: "projects" } : { openProjectId: null }),
+
+  selectedDate: dateKey(),
+  setSelectedDate: (selectedDate) => set({ selectedDate }),
+
+  captureOpen: false,
+  setCaptureOpen: (captureOpen) => set({ captureOpen }),
+  searchOpen: false,
+  setSearchOpen: (searchOpen) => set({ searchOpen }),
 
   introVisible: true,
   dismissIntro: () => {
     markIntroSeen();
     set({ introVisible: false });
   },
-
-  mousePos: { x: 0.5, y: 0.5 },
-  setMousePos: (x, y) => set({ mousePos: { x, y } }),
-
-  bottomSheetOpen: false,
-  setBottomSheetOpen: (open) => set({ bottomSheetOpen: open }),
 });

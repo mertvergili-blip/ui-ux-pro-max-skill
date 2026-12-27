@@ -1,4 +1,4 @@
-import type { JournalDay, MoodKey } from "./store";
+import { MOOD_LABEL, type JournalDay, type MoodKey } from "./store/types";
 
 /**
  * Rule-based weekly summary — used when Gemini is unavailable, and what
@@ -14,5 +14,5 @@ export function localEditorLetter(last7: JournalDay[]): string {
   const dominant = (Object.keys(counts) as MoodKey[]).sort(
     (a, b) => (counts[b] ?? 0) - (counts[a] ?? 0)
   )[0];
-  return `Bu hafta genel tonun "${dominant}" idi. ${moods.length} gün not düştün — bu ritmi korumak koleksiyon III için sağlam bir zemin.`;
+  return `Son günlerde en çok "${MOOD_LABEL[dominant]}" hissettin. ${moods.length} gün not düştün.`;
 }

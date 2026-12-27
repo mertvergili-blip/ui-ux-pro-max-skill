@@ -1,4 +1,4 @@
-import type { JournalDay, MoodKey } from "./store";
+import { MOOD_LABEL, type JournalDay, type MoodKey } from "./store/types";
 
 export interface QuarterlyStats {
   entryCount: number;
@@ -28,7 +28,7 @@ export function localQuarterlyReview(stats: QuarterlyStats): string {
     return "Henüz yeterli günlük notu yok — birkaç hafta yansıma biriktir, sonra buradan üç aylık bir öz-değerlendirme çıkarayım.";
   }
   const moodPart = stats.dominantMood
-    ? `Bu dönemde genel tonun "${stats.dominantMood}" etrafında şekillendi.`
+    ? `Bu dönemde genel tonun "${MOOD_LABEL[stats.dominantMood]}" etrafında şekillendi.`
     : "Bu dönemde ruh halini pek not düşmedin.";
-  return `${moodPart} ${stats.entryCount} gün günlük tuttun, ${stats.streak} günlük bir seri sürdürüyorsun ve ${stats.collectionsCount} koleksiyon üzerinde çalışıyorsun. Bu ritmi koruman, Creative Director yolculuğunda tutarlılığının en güçlü kanıtı.`;
+  return `${moodPart} ${stats.entryCount} gün günlük tuttun, güncel serin ${stats.streak} gün ve ${stats.collectionsCount} projen var.`;
 }

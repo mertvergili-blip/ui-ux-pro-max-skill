@@ -1,15 +1,12 @@
 import type { JournalDay } from "./store";
 import { todayKey } from "./deadline";
+import { addDays } from "./dates";
 
 function hasActivity(entry: JournalDay | undefined): boolean {
   return Boolean(entry?.mood || entry?.reflection?.trim());
 }
 
-function dateKeyDaysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
+const dateKeyDaysAgo = (n: number) => addDays(todayKey(), -n);
 
 // Consecutive days of journal activity, counting back from today. A day
 // without activity yet (today, still in progress) doesn't break the streak

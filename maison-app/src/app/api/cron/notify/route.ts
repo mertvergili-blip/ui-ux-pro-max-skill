@@ -103,7 +103,8 @@ export async function GET(request: Request) {
 
   const today = todayKey();
   const sent: string[] = [];
-  const state = (await loadAppState()) as StoredState | null;
+  const stored = (await loadAppState()) as { state?: StoredState } | null;
+  const state = stored?.state ?? null;
 
   if (slot === "morning") {
     await runMorning(state, today, sent);

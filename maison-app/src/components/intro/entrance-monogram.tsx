@@ -49,9 +49,9 @@ export function EntranceMonogram({ onSequenceDone }: Props) {
         />
       </svg>
 
-      <p className="mb-3.5 text-[10px] uppercase tracking-[3px] text-gold">Maison</p>
+      <p className="mb-3 font-serif text-[22px] italic text-gold">Maison</p>
 
-      <h1 className="mb-5 font-heading text-[34px] font-normal leading-[1.12] tracking-tight text-[#f7f2e6] sm:text-[50px]">
+      <h1 className="mb-5 text-[34px] font-normal leading-[1.12] tracking-tight text-[#f7f2e6] sm:text-[50px]">
         {showHeadline && (
           <>
             <EncryptedText
@@ -76,7 +76,7 @@ export function EntranceMonogram({ onSequenceDone }: Props) {
       </h1>
 
       <p
-        className={`text-[11px] uppercase tracking-[1.5px] text-muted transition-opacity duration-700 ${
+        className={`text-[14px] text-bone-dim transition-opacity duration-700 ${
           showHint ? "opacity-100" : "opacity-0"
         }`}
       >

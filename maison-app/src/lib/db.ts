@@ -71,6 +71,13 @@ async function ensureSchema() {
       locked_until TIMESTAMPTZ
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS images (
+      id TEXT PRIMARY KEY,
+      bytes BYTEA NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `;
 }
 
 function ready() {
@@ -105,6 +112,17 @@ export async function saveAppState(data: unknown): Promise<void> {
     VALUES ('default', ${json}, now())
     ON CONFLICT (id) DO UPDATE SET data = ${json}, updated_at = now()
   `;
+}
+
+export async function saveImage(id: string, bytes: Buffer): Promise<void> {
+  await ready();
+  await getClient()`INSERT INTO images (id, bytes) VALUES (${id}, ${bytes})`;
+}
+
+export async function loadImage(id: string): Promise<Buffer | null> {
+  await ready();
+  const rows = await getClient()`SELECT bytes FROM images WHERE id = ${id}`;
+  return (rows[0]?.bytes as Buffer | undefined) ?? null;
 }
 
 export async function savePushSubscription(

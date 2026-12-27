@@ -1,13 +1,14 @@
 import type { StateCreator } from "zustand";
 import type { MaisonStore } from "./index";
 import type { Material } from "./types";
+import { uid } from "../uid";
 
 export interface MaterialsSlice {
   materials: Material[];
   addMaterial: (m: Omit<Material, "id" | "createdAt">) => void;
   removeMaterial: (id: string) => void;
   restoreMaterial: (m: Material) => void;
-  setMaterialImage: (id: string, imageUrl: string) => void;
+  updateMaterial: (id: string, patch: Partial<Omit<Material, "id">>) => void;
   toggleMaterialCollectionLink: (materialId: string, collectionId: string) => void;
 }
 
@@ -17,14 +18,12 @@ export const createMaterialsSlice: StateCreator<MaisonStore, [], [], MaterialsSl
   materials: [],
   addMaterial: (m) =>
     set((s) => ({
-      materials: [{ ...m, id: `mat${Date.now()}`, createdAt: Date.now() }, ...s.materials],
+      materials: [{ ...m, id: uid("mat"), createdAt: Date.now() }, ...s.materials],
     })),
   removeMaterial: (id) => set((s) => ({ materials: s.materials.filter((m) => m.id !== id) })),
   restoreMaterial: (m) => set((s) => ({ materials: [m, ...s.materials] })),
-  setMaterialImage: (id, imageUrl) =>
-    set((s) => ({
-      materials: s.materials.map((m) => (m.id === id ? { ...m, imageUrl } : m)),
-    })),
+  updateMaterial: (id, patch) =>
+    set((s) => ({ materials: s.materials.map((m) => (m.id === id ? { ...m, ...patch } : m)) })),
   toggleMaterialCollectionLink: (materialId, collectionId) =>
     set((s) => ({
       materials: s.materials.map((m) => {

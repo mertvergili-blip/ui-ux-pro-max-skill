@@ -1,104 +1,125 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect } from "react";
 import { useStore } from "@/lib/store";
-import { useEdgeSwipeNav } from "@/lib/use-edge-swipe-nav";
+import { useSaveStatus } from "@/lib/save-status";
+import { hasPendingWrite } from "@/lib/db-storage";
+import { dateKey } from "@/lib/dates";
+import { useHashRoute } from "@/lib/use-hash-route";
 import { IntroScreen } from "@/components/intro/intro-screen";
-import { GrainOverlay } from "@/components/shared/grain-overlay";
-import { Spotlight } from "@/components/shared/spotlight";
-import { MoodAtmosphere } from "@/components/shared/mood-atmosphere";
-import { CustomCursor } from "@/components/shared/custom-cursor";
-import { ImagePanel } from "@/components/shared/image-panel";
-import { InstallPrompt } from "@/components/shared/install-prompt";
-import { UndoToast } from "@/components/shared/undo-toast";
-import { FocusTimerHost } from "@/components/studio/focus-timer";
-import { Topbar } from "@/components/shell/topbar";
-import { BottomNav } from "@/components/shell/bottom-nav";
-import { PullToRefresh } from "@/components/shell/pull-to-refresh";
-import { CommandPanel } from "@/components/shell/command-panel";
-import { StudioView } from "@/components/studio/studio-view";
-import { CollectionsView } from "@/components/collections/collections-view";
+import { BottomNav, MobileHeader, Sidebar } from "@/components/shell/nav";
+import { Capture } from "@/components/shell/capture";
+import { Search } from "@/components/shell/search";
+import { Toasts } from "@/components/shell/toasts";
+import { FocusTimer } from "@/components/shell/focus-timer";
+import { TodayView } from "@/components/today/today-view";
 import { CalendarView } from "@/components/calendar/calendar-view";
-import { PathView } from "@/components/path/path-view";
+import { ProjectsView } from "@/components/projects/projects-view";
 import { JournalView } from "@/components/journal/journal-view";
-import { RunwayView } from "@/components/runway/runway-view";
-import { DnaMapView } from "@/components/dna/dna-map-view";
-import { MaterialLibraryView } from "@/components/materials/material-library-view";
+import { DiscoverView } from "@/components/discover/discover-view";
+import { SettingsView } from "@/components/settings/settings-view";
+import { Button } from "@/components/ui";
 
-const VIEW_MAP = {
-  studio: StudioView,
+const VIEWS = {
+  today: TodayView,
   calendar: CalendarView,
-  collections: CollectionsView,
-  path: PathView,
+  projects: ProjectsView,
   journal: JournalView,
-  runway: RunwayView,
-  dna: DnaMapView,
-  materials: MaterialLibraryView,
-} as const;
+  discover: DiscoverView,
+  settings: SettingsView,
+};
 
-// Grids that were visibly cramped fighting the panel for room, and don't
-// have a natural "atmosphere" reason to keep it the way Studio/Journal's
-// mood-driven panel does — so they get the full width instead. Path is a
-// linear timeline, not a grid, and reads better narrower, so it keeps the
-// panel. Calendar/Runway keep their own panel content unchanged. DNA Map
-// is the flagship/identity view — it earns the full canvas instead of
-// fighting a captioned 40% panel for room.
-const FULL_WIDTH_VIEWS = new Set(["collections", "materials", "dna"]);
+const STALE_MS = 60_000;
+
+function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const s = useStore.getState();
+      if (s.captureOpen || s.searchOpen || document.querySelector("dialog[open]")) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        s.setSearchOpen(true);
+        return;
+      }
+      const el = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey || el.closest("input, textarea, select")) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        s.setSearchOpen(true);
+      } else if (e.key.toLowerCase() === "n") {
+        e.preventDefault();
+        s.setCaptureOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
+// Coming back to an app left open on another device or overnight: pick up
+// what changed elsewhere, and move on to the new day.
+function useFreshOnReturn() {
+  useEffect(() => {
+    let hiddenAt = 0;
+    let day = dateKey();
+    const onChange = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+        return;
+      }
+      if (dateKey() !== day) {
+        day = dateKey();
+        useStore.getState().setSelectedDate(day);
+      }
+      if (Date.now() - hiddenAt > STALE_MS && !hasPendingWrite()) void useStore.persist.rehydrate();
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+}
+
+function App() {
+  const view = useStore((s) => s.currentView);
+  const captureOpen = useStore((s) => s.captureOpen);
+  const searchOpen = useStore((s) => s.searchOpen);
+  useHashRoute();
+  useShortcuts();
+  useFreshOnReturn();
+  const View = VIEWS[view];
+
+  return (
+    <div className="mx-auto flex max-w-[1440px]">
+      <Sidebar />
+      <main className="min-w-0 flex-1 px-4 pb-[calc(var(--nav-h)+96px)] lg:px-10 lg:pt-8">
+        <MobileHeader />
+        <FocusTimer />
+        <View />
+      </main>
+      <BottomNav />
+      <Toasts />
+      {captureOpen && <Capture />}
+      {searchOpen && <Search />}
+    </div>
+  );
+}
 
 export default function Home() {
-  // Selectors, not a full-store destructure — this component (and everything
-  // it renders, including IntroScreen) must not re-render on every mousemove
-  // just because setMousePos touches the same store as mousePos readers.
-  const currentView = useStore((s) => s.currentView);
+  const load = useSaveStatus((s) => s.load);
   const introVisible = useStore((s) => s.introVisible);
-  const setMousePos = useStore((s) => s.setMousePos);
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      setMousePos(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
-    },
-    [setMousePos]
-  );
-
-  useEffect(() => {
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [handleMouseMove]);
-
-  useEdgeSwipeNav();
-
-  const ActiveView = VIEW_MAP[currentView as keyof typeof VIEW_MAP] ?? StudioView;
-  const fullWidth = FULL_WIDTH_VIEWS.has(currentView);
 
   return (
     <>
-      <GrainOverlay />
-      <Spotlight />
-      <MoodAtmosphere />
-      <CustomCursor />
       <IntroScreen />
-
-      {!introVisible && (
-        <>
-          {!fullWidth && <ImagePanel />}
-          {/* Topbar always lives in the full-width shell, regardless of
-              whether the content below narrows for the side panel — it
-              used to be inside the width-toggling container, which made
-              the whole nav bar visibly jump sideways switching between a
-              panel view and a full-width one. */}
-          <div className="relative z-5 min-h-screen w-full px-[max(1.25rem,env(safe-area-inset-left))] pb-[calc(var(--bottom-nav-h,0px)+4.5rem)] sm:px-[max(2.25rem,env(safe-area-inset-left))] lg:pb-[max(6rem,calc(env(safe-area-inset-bottom)+4.5rem))] lg:pl-[max(72px,calc(env(safe-area-inset-left)+72px))] lg:pr-[env(safe-area-inset-right)]">
-            <Topbar />
-            <div className={`pt-[38px] ${fullWidth ? "" : "lg:w-[60%]"}`}>
-              <ActiveView />
-            </div>
-          </div>
-          <BottomNav />
-          <PullToRefresh />
-          <CommandPanel />
-          <InstallPrompt />
-          <UndoToast />
-          <FocusTimerHost />
-        </>
+      {!introVisible && load === "ready" && <App />}
+      {!introVisible && load === "loading" && (
+        <p role="status" className="flex min-h-dvh items-center justify-center text-ink-2">Yükleniyor…</p>
+      )}
+      {!introVisible && load === "failed" && (
+        <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
+          <h1 className="text-[22px] font-semibold">Kayıtlarına ulaşılamadı</h1>
+          <p className="text-ink-2">Verilerin sunucuda duruyor. Bağlantını kontrol edip tekrar dene.</p>
+          <Button variant="primary" onClick={() => window.location.reload()}>Tekrar dene</Button>
+        </main>
       )}
     </>
   );

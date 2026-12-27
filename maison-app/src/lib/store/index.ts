@@ -2,8 +2,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { dbStorage } from "../db-storage";
-import { selectDaysRemaining, selectUrgency, selectActiveDeadline } from "../deadline";
+import { dbStorage, setBaseline } from "../db-storage";
 
 import { createShellSlice, type ShellSlice } from "./shell-slice";
 import { createTasksSlice, type TasksSlice } from "./tasks-slice";
@@ -12,37 +11,16 @@ import { createCollectionsSlice, type CollectionsSlice } from "./collections-sli
 import { createMaterialsSlice, type MaterialsSlice } from "./materials-slice";
 import { createCalendarSlice, type CalendarSlice } from "./calendar-slice";
 import { createRunwaySlice, type RunwaySlice } from "./runway-slice";
-import { createAiPanelSlice, type AiPanelSlice } from "./ai-panel-slice";
+import { createNotesSlice, type NotesSlice } from "./notes-slice";
 import { createMiscSlice, type MiscSlice } from "./misc-slice";
+import { migrate } from "./migrate";
+import { useSaveStatus } from "../save-status";
 
-export { selectDaysRemaining, selectUrgency, selectActiveDeadline };
-export { selectTodayEntry, selectCreativeEnergy } from "./journal-slice";
+export { selectEntry } from "./journal-slice";
+export { eventKey, byTime } from "./calendar-slice";
+export { MOOD_LABEL, MOOD_COLOR } from "./types";
+export type * from "./types";
 
-export type {
-  ViewName,
-  MoodKey,
-  Subtask,
-  Task,
-  JournalDay,
-  AiNote,
-  PendingSuggestion,
-  Material,
-  IterationEntry,
-  ProjectNote,
-  ProjectImage,
-  CollectionFolder,
-  CalendarEvent,
-  RunwayPhoto,
-  SuggestionType,
-} from "./types";
-
-// The store is composed from one slice per domain (see the individual
-// *-slice.ts files) rather than one flat 600+ line object — each slice
-// owns its own piece of state/actions and can be read in isolation, while
-// still living in a single zustand store so any slice's actions can call
-// into another's (see confirmSuggestion's get().addTask/setTodayMood).
-// This file is the only place that composes them, plus the persistence
-// config, which needs the full picture of what to save.
 export interface MaisonStore
   extends ShellSlice,
     TasksSlice,
@@ -51,8 +29,29 @@ export interface MaisonStore
     MaterialsSlice,
     CalendarSlice,
     RunwaySlice,
-    AiPanelSlice,
+    NotesSlice,
     MiscSlice {}
+
+const VERSION = 1;
+
+const partialize = (s: MaisonStore) => ({
+  tasks: s.tasks,
+  notes: s.notes,
+  journalEntries: s.journalEntries,
+  streak: s.streak,
+  bestStreak: s.bestStreak,
+  materials: s.materials,
+  iterationLogs: s.iterationLogs,
+  projectNotes: s.projectNotes,
+  completedCapsuleIds: s.completedCapsuleIds,
+  quarterlyReviewText: s.quarterlyReviewText,
+  quarterlyReviewGeneratedAt: s.quarterlyReviewGeneratedAt,
+  collections: s.collections,
+  calendarEvents: s.calendarEvents,
+  runwayPhotos: s.runwayPhotos,
+  focusTaskId: s.focusTaskId,
+  focusEndsAt: s.focusEndsAt,
+});
 
 export const useStore = create<MaisonStore>()(
   persist(
@@ -64,33 +63,22 @@ export const useStore = create<MaisonStore>()(
       ...createMaterialsSlice(...a),
       ...createCalendarSlice(...a),
       ...createRunwaySlice(...a),
-      ...createAiPanelSlice(...a),
+      ...createNotesSlice(...a),
       ...createMiscSlice(...a),
     }),
     {
       name: "maison-storage",
+      version: VERSION,
       storage: createJSONStorage(() => dbStorage),
-      partialize: (s) => ({
-        tasks: s.tasks,
-        notes: s.notes,
-        journalEntries: s.journalEntries,
-        streak: s.streak,
-        bestStreak: s.bestStreak,
-        materials: s.materials,
-        iterationLogs: s.iterationLogs,
-        projectNotes: s.projectNotes,
-        completedCapsuleIds: s.completedCapsuleIds,
-        quarterlyReviewText: s.quarterlyReviewText,
-        quarterlyReviewGeneratedAt: s.quarterlyReviewGeneratedAt,
-        collections: s.collections,
-        calendarEvents: s.calendarEvents,
-        calendarViewMonth: s.calendarViewMonth,
-        calendarViewYear: s.calendarViewYear,
-        runwayPhotos: s.runwayPhotos,
-        lastOpenedCollectionId: s.lastOpenedCollectionId,
-        focusTaskId: s.focusTaskId,
-        focusEndsAt: s.focusEndsAt,
-      }),
+      migrate,
+      partialize,
+      onRehydrateStorage: () => (state, error) => {
+        // Postgres reorders JSON keys, so the loaded text never equals what
+        // we would write. Record our own form or opening the app would
+        // count as an edit.
+        if (state) setBaseline(JSON.stringify({ state: partialize(state), version: VERSION }));
+        useSaveStatus.getState().setLoad(error ? "failed" : "ready");
+      },
     }
   )
 );

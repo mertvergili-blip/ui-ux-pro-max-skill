@@ -8,6 +8,8 @@ interface SaveStatusStore {
   status: SaveStatus;
   lastSavedAt: number | null;
   setStatus: (status: SaveStatus) => void;
+  load: "loading" | "ready" | "failed";
+  setLoad: (load: "loading" | "ready" | "failed") => void;
 }
 
 // Not persisted — this reflects the health of the *current* session's
@@ -15,6 +17,8 @@ interface SaveStatusStore {
 export const useSaveStatus = create<SaveStatusStore>((set) => ({
   status: "idle",
   lastSavedAt: null,
+  load: "loading",
+  setLoad: (load) => set({ load }),
   setStatus: (status) =>
     set((s) => ({
       status,

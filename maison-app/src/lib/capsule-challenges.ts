@@ -1,3 +1,5 @@
+import { dateKey } from "./dates";
+
 const CHALLENGES: string[] = [
   "Sadece 3 kumaşla bir look tasarla.",
   "Tek bir rengin 5 tonuyla bir kapsül koleksiyon krokisi çiz.",
@@ -27,6 +29,6 @@ export function getTodayCapsuleChallenge(): { id: string; text: string } | null 
   const doy = dayOfYear(today);
   if (doy % 3 !== 0) return null;
   const text = CHALLENGES[doy % CHALLENGES.length];
-  const id = today.toISOString().slice(0, 10);
+  const id = dateKey(today);
   return { id, text };
 }

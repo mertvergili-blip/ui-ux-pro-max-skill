@@ -1,6 +1,7 @@
 import type { StateCreator } from "zustand";
 import type { MaisonStore } from "./index";
 import type { RunwayPhoto } from "./types";
+import { uid } from "../uid";
 
 export interface RunwaySlice {
   // User-saved reference photos for the Runway right-panel carousel. Real
@@ -16,7 +17,7 @@ export const createRunwaySlice: StateCreator<MaisonStore, [], [], RunwaySlice> =
   runwayPhotos: [],
   addRunwayPhoto: (p) =>
     set((s) => ({
-      runwayPhotos: [{ ...p, id: `rw${Date.now()}`, createdAt: Date.now() }, ...s.runwayPhotos],
+      runwayPhotos: [{ ...p, id: uid("rw"), createdAt: Date.now() }, ...s.runwayPhotos],
     })),
   removeRunwayPhoto: (id) =>
     set((s) => ({

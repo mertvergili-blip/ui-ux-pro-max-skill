@@ -1,4 +1,4 @@
-import type { CollectionFolder, JournalDay, MoodKey } from "./store";
+import { MOOD_LABEL, type CollectionFolder, type JournalDay, type MoodKey } from "./store/types";
 
 export interface YearArchiveInput {
   collections: CollectionFolder[];
@@ -27,15 +27,15 @@ export function compileYearArchive(input: YearArchiveInput): string {
     `MAISON — ${year} Yıl Sonu Arşivi`,
     "=".repeat(32),
     "",
-    "KOLEKSİYONLAR",
-    ...collections.map((c) => `  · ${c.name} — ${c.status} (${c.images?.length ?? 0} parça)`),
+    "PROJELER",
+    ...collections.map((c) => `  · ${c.name} — ${c.status === "Archived" ? "Tamamlandı" : "Devam ediyor"} (${c.images?.length ?? 0} görsel)`),
     "",
     "ÖZET",
-    `  Tamamlanan koleksiyon: ${archived.length}`,
-    `  Devam eden koleksiyon: ${inProgress.length}`,
+    `  Tamamlanan proje: ${archived.length}`,
+    `  Devam eden proje: ${inProgress.length}`,
     `  Güncel seri: ${streak} gün`,
     `  Günlük kaydı: ${journalEntries.length} gün`,
-    mood ? `  Baskın ruh hali: ${mood}` : "  Baskın ruh hali: kayıt yetersiz",
+    mood ? `  Baskın ruh hali: ${MOOD_LABEL[mood]}` : "  Baskın ruh hali: kayıt yetersiz",
     "",
     "Bu arşiv Maison uygulamasından otomatik derlenmiştir.",
   ];

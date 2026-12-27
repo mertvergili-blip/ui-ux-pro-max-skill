@@ -1,11 +1,12 @@
 import type { StateCreator } from "zustand";
 import type { MaisonStore } from "./index";
 import type { CollectionFolder, ProjectImage, IterationEntry, ProjectNote } from "./types";
+import { uid } from "../uid";
 
 export interface CollectionsSlice {
-  // Collections — projects/folders, user-extensible beyond the seeded three
   collections: CollectionFolder[];
-  addCollection: (c: Omit<CollectionFolder, "id" | "count">) => void;
+  addCollection: (c: Omit<CollectionFolder, "id">) => string;
+  updateCollection: (id: string, patch: Partial<Omit<CollectionFolder, "id">>) => void;
   removeCollection: (id: string) => void;
   restoreCollection: (c: CollectionFolder, index: number) => void;
   addProjectImage: (folderId: string, dataUrl: string) => void;
@@ -13,21 +14,11 @@ export interface CollectionsSlice {
   restoreProjectImage: (folderId: string, image: ProjectImage) => void;
   setProjectImageInsight: (folderId: string, imageId: string, insight: string) => void;
 
-  // Which collection was last drilled into — read on CollectionsView mount
-  // so switching away mid-task (to check Journal, say) and back drops you
-  // right where you left off instead of back at the grid.
-  lastOpenedCollectionId: string | null;
-  setLastOpenedCollection: (id: string | null) => void;
-
-  // Mistake/iteration log — per collection
   iterationLogs: IterationEntry[];
   addIterationEntry: (e: Omit<IterationEntry, "id" | "createdAt">) => void;
   removeIterationEntry: (id: string) => void;
   restoreIterationEntry: (e: IterationEntry) => void;
 
-  // Free-text project notes — previously only a transient AI-insight
-  // preview shown while typing, with the actual note text never saved
-  // anywhere. Now a real, persisted, removable list per collection.
   projectNotes: ProjectNote[];
   addProjectNote: (n: Omit<ProjectNote, "id" | "createdAt">) => void;
   removeProjectNote: (id: string) => void;
@@ -37,41 +28,14 @@ export interface CollectionsSlice {
 export const createCollectionsSlice: StateCreator<MaisonStore, [], [], CollectionsSlice> = (
   set
 ) => ({
-  collections: [
-    {
-      id: "terre-or",
-      name: "Koleksiyon III — Terre & Or",
-      status: "In Progress",
-      accent: "var(--color-gold)",
-      count: 12,
-      sub: "6 gün kaldı",
-      deadlineDate: (() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 6);
-        return d.toISOString().slice(0, 10);
-      })(),
-    },
-    {
-      id: "verre-bleu",
-      name: "Koleksiyon II — Verre Bleu",
-      status: "Archived",
-      accent: "var(--color-blue)",
-      count: 9,
-      sub: "Mart 2026",
-    },
-    {
-      id: "rose-poudre",
-      name: "Koleksiyon I — Rosé Poudré",
-      status: "Archived",
-      accent: "var(--color-rose)",
-      count: 7,
-      sub: "Okul projesi",
-    },
-  ],
-  addCollection: (c) =>
-    set((s) => ({
-      collections: [...s.collections, { ...c, id: `col${Date.now()}`, count: 0 }],
-    })),
+  collections: [],
+  addCollection: (c) => {
+    const id = uid("col");
+    set((s) => ({ collections: [...s.collections, { ...c, id }] }));
+    return id;
+  },
+  updateCollection: (id, patch) =>
+    set((s) => ({ collections: s.collections.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
   removeCollection: (id) =>
     set((s) => ({ collections: s.collections.filter((c) => c.id !== id) })),
   restoreCollection: (c, index) =>
@@ -88,7 +52,7 @@ export const createCollectionsSlice: StateCreator<MaisonStore, [], [], Collectio
               ...c,
               images: [
                 ...(c.images ?? []),
-                { id: `img${Date.now()}`, dataUrl, createdAt: Date.now() },
+                { id: uid("img"), dataUrl, createdAt: Date.now() },
               ],
             }
           : c
@@ -122,14 +86,11 @@ export const createCollectionsSlice: StateCreator<MaisonStore, [], [], Collectio
       ),
     })),
 
-  lastOpenedCollectionId: null,
-  setLastOpenedCollection: (id) => set({ lastOpenedCollectionId: id }),
-
   iterationLogs: [],
   addIterationEntry: (e) =>
     set((s) => ({
       iterationLogs: [
-        { ...e, id: `iter${Date.now()}`, createdAt: Date.now() },
+        { ...e, id: uid("iter"), createdAt: Date.now() },
         ...s.iterationLogs,
       ],
     })),
@@ -144,7 +105,7 @@ export const createCollectionsSlice: StateCreator<MaisonStore, [], [], Collectio
   addProjectNote: (n) =>
     set((s) => ({
       projectNotes: [
-        { ...n, id: `note${Date.now()}`, createdAt: Date.now() },
+        { ...n, id: uid("note"), createdAt: Date.now() },
         ...s.projectNotes,
       ],
     })),
