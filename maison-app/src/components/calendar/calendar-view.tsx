@@ -7,6 +7,7 @@ import { addDays, dateKey, format, fromKey, weekOf } from "@/lib/dates";
 import { parseCapture } from "@/lib/parse-capture";
 import { Button, IconButton, PageHeader, SectionTitle } from "@/components/ui";
 import { AddTask, TaskRow } from "@/components/today/task-row";
+import { glow } from "@/components/gauge";
 import { DayEvents } from "./day-events";
 
 interface Item {
@@ -16,9 +17,9 @@ interface Item {
 }
 
 const ITEM_STYLE = {
-  event: "bg-tint-soft",
-  task: "bg-sunk",
-  deadline: "bg-[#d1261d] text-white",
+  event: "bg-blue/45",
+  task: "bg-white/10",
+  deadline: "bg-[#c93520]",
 };
 
 function monthDays(month: string): string[] {
@@ -46,7 +47,7 @@ function AddEvent({ date }: { date: string }) {
         setTime("");
       }}
     >
-      <span aria-hidden className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-tint"><Plus size={22} /></span>
+      <span aria-hidden className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-ink-3"><Plus size={22} /></span>
       <input aria-label="Etkinlik ekle" value={text} onChange={(e) => setText(e.target.value)} placeholder="Etkinlik ekle" className="min-h-12 min-w-0 flex-1 bg-transparent placeholder:text-ink-3 focus:outline-none" />
       {text.trim() && (
         <>
@@ -97,17 +98,17 @@ export function CalendarView() {
       <PageHeader
         title={format(month, { month: "long", year: "numeric" })}
         leading={
-          <>
-            <IconButton label="Önceki ay" onClick={() => shiftMonth(-1)}><ChevronLeft size={24} /></IconButton>
-            <IconButton label="Sonraki ay" onClick={() => shiftMonth(1)}><ChevronRight size={24} /></IconButton>
-          </>
+          <div className="-ml-3 flex">
+            <IconButton label="Önceki ay" onClick={() => shiftMonth(-1)}><ChevronLeft size={20} /></IconButton>
+            <IconButton label="Sonraki ay" onClick={() => shiftMonth(1)}><ChevronRight size={20} /></IconButton>
+          </div>
         }
         actions={<Button variant="text" onClick={() => setSelected(today)}>Bugün</Button>}
       />
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="sheet h-fit min-w-0 overflow-hidden max-sm:-mx-4 max-sm:rounded-none max-sm:!bg-transparent">
-          <div aria-hidden className="grid grid-cols-7 border-b border-rule">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="sheet h-fit min-w-0 overflow-hidden px-1.5 pb-3 pt-2 sm:px-3">
+          <div aria-hidden className="grid grid-cols-7">
             {weekOf(today).map((d) => (
               <span key={d} className="py-2 text-center text-[12px] font-medium text-ink-3">{format(d, { weekday: "short" })}</span>
             ))}
@@ -124,25 +125,25 @@ export function CalendarView() {
                   onClick={() => setSelected(day)}
                   aria-pressed={active}
                   aria-label={`${format(day, { day: "numeric", month: "long", weekday: "long" })}${items.length ? `, ${items.length} kayıt` : ""}`}
-                  className={`relative flex h-[56px] min-w-0 flex-col items-center gap-0.5 border-t border-rule p-1 sm:h-[104px] sm:items-stretch sm:p-1.5 ${
-                    outside ? "text-ink-3 opacity-60" : ""
+                  className={`relative flex h-[54px] min-w-0 flex-col items-center gap-0.5 p-0.5 sm:h-[108px] sm:border-t sm:border-rule sm:items-stretch sm:p-1.5 ${
+                    outside ? "text-ink-3" : ""
                   } `}
                 >
                   <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[18px] tabular-nums sm:h-7 sm:w-7 sm:text-[15px] ${
-                      active ? (day === today ? "bg-tint font-semibold text-white" : "bg-ink font-semibold text-paper") : day === today ? "font-semibold text-tint" : ""
+                    className={`flex h-10 w-10 items-center justify-center rounded-full text-[17px] tabular-nums sm:h-7 sm:w-7 sm:text-[15px] ${
+                      active ? "bg-white font-semibold text-black" : day === today ? "font-semibold text-tint" : outside ? "opacity-60" : ""
                     }`}
                   >
                     {Number(day.slice(8))}
                   </span>
                   <span aria-hidden className="flex gap-[3px] sm:hidden">
                     {items.slice(0, 4).map((i) => (
-                      <span key={i.id} className={`h-[5px] w-[5px] rounded-full ${i.kind === "deadline" ? "bg-danger" : i.kind === "event" ? "bg-tint" : "bg-ink-3"}`} />
+                      <span key={i.id} className={`h-[5px] w-[5px] rounded-full ${i.kind === "deadline" ? "bg-danger" : i.kind === "event" ? "bg-[#6f93ff]" : "bg-ink-3"}`} />
                     ))}
                   </span>
                   <span aria-hidden className="hidden flex-col gap-0.5 sm:flex">
                     {items.slice(0, items.length > 2 ? 1 : 2).map((i) => (
-                      <span key={i.id} className={`truncate rounded-[4px] px-1.5 py-0.5 text-left text-[12px] leading-snug ${ITEM_STYLE[i.kind]}`}>{i.text}</span>
+                      <span key={i.id} className={`truncate rounded-full px-1.5 py-0.5 text-left text-[12px] leading-snug text-ink ${ITEM_STYLE[i.kind]}`}>{i.text}</span>
                     ))}
                     {items.length > 2 && <span className="px-1.5 text-left text-[13px] text-ink-2">+{items.length - 1} kayıt</span>}
                   </span>
@@ -156,7 +157,7 @@ export function CalendarView() {
           <SectionTitle>{format(selected, { day: "numeric", month: "long", weekday: "long" })}</SectionTitle>
           <div className="flex flex-col gap-4">
             {deadlines.map((p) => (
-              <button key={p.id} type="button" onClick={() => openProject(p.id)} className="sheet flex min-h-11 items-center gap-3 px-4 text-left font-semibold text-danger">
+              <button key={p.id} type="button" onClick={() => openProject(p.id)} className="glow flex min-h-16 items-center gap-3 px-5 text-left text-[17px] font-semibold" style={glow("#e8452a")}>
                 {p.name} teslimi
               </button>
             ))}

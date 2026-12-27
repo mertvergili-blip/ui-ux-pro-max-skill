@@ -24,7 +24,9 @@ export const useUndoStore = create<UndoStore>((set, get) => ({
   queue: [],
   show: (label, undo) =>
     set((s) => ({ queue: [...s.queue, { id: Date.now() + Math.random(), label, undo }] })),
-  dismiss: (id) => set((s) => ({ queue: s.queue.filter((p) => p.id !== id) })),
+  // Timing out closes the older offers behind it too, so they do not resurface
+  // one after another. Undoing one still reveals the one before.
+  dismiss: (id) => set((s) => ({ queue: s.queue.slice(s.queue.findIndex((p) => p.id === id) + 1) })),
   runUndo: (id) => {
     const item = get().queue.find((p) => p.id === id);
     if (!item) return;

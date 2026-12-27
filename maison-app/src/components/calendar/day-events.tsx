@@ -11,8 +11,8 @@ export function DayEvents({ events }: { events: CalendarEvent[] }) {
   return (
     <ul className="sheet">
       {events.map((e) => (
-        <li key={e.id} className="ml-4 flex min-h-11 items-center gap-3 border-b border-rule last:border-0">
-          <span aria-hidden className="h-7 w-1 shrink-0 rounded-full bg-tint" />
+        <li key={e.id} className="ml-5 flex min-h-12 items-center gap-3 border-b border-rule last:border-0">
+          <span aria-hidden className="h-6 w-[3px] shrink-0 rounded-full bg-[#6f93ff]" />
           <span className="min-w-0 flex-1 py-2.5">{e.text}</span>
           <span className="shrink-0 text-[15px] tabular-nums text-ink-2">{e.time ?? "tüm gün"}</span>
           <IconButton

@@ -100,7 +100,7 @@ export function Capture() {
       title="Yeni"
       closeLabel="Vazgeç"
       onClose={close}
-      action={<Button type="submit" form="capture" variant="text" disabled={!text.trim()} className="font-semibold">Ekle</Button>}
+      action={<Button type="submit" form="capture" variant="primary" disabled={!text.trim()}>Ekle</Button>}
     >
       <form id="capture" onSubmit={save} className="flex flex-col gap-4">
         <Segmented label="Tür" value={kind} options={KINDS} onChange={setPickedKind} />
@@ -116,7 +116,7 @@ export function Capture() {
             rows={3}
             enterKeyHint="done"
             placeholder={listening ? "Dinliyorum…" : "Yarın 14:30 dişçi"}
-            className={`block w-full resize-none bg-transparent px-4 py-3 placeholder:text-ink-3 focus:outline-none ${isSupported ? "pr-12" : ""}`}
+            className={`block w-full resize-none bg-transparent px-5 py-4 text-[20px] placeholder:text-ink-3 focus:outline-none ${isSupported ? "pr-12" : ""}`}
           />
           {isSupported && (
             <IconButton
@@ -130,7 +130,7 @@ export function Capture() {
         </div>
 
         {kind !== "note" && (
-          <div className="sheet pl-4">
+          <div className="sheet pl-5">
             <label className="flex min-h-12 items-center justify-between gap-3 pr-2">
               Tarih
               <input type="date" value={date} onChange={(e) => setPickedDate(e.target.value)} className="field !min-h-9 !w-auto !py-1" />
@@ -141,9 +141,9 @@ export function Capture() {
                 <input type="time" value={time} onChange={(e) => setPickedTime(e.target.value)} className="field !min-h-9 !w-auto !py-1" />
               </label>
             )}
-            <div role="group" aria-label="Hızlı tarih" className="-ml-2 flex border-t border-rule">
+            <div role="group" aria-label="Hızlı tarih" className="-ml-2 flex gap-1 border-t border-rule py-2">
               {dates.map((d) => (
-                <Button key={d.label} variant="text" aria-pressed={date === d.value} onClick={() => setPickedDate(d.value)} className={date === d.value ? "font-semibold" : ""}>
+                <Button key={d.label} variant={date === d.value ? "quiet" : "text"} aria-pressed={date === d.value} onClick={() => setPickedDate(d.value)}>
                   {d.label}
                 </Button>
               ))}

@@ -66,7 +66,7 @@ function MaterialForm({ material, onClose }: { material?: Material; onClose: () 
             {form.imageUrl && <img src={form.imageUrl} alt="" className="h-full w-full object-cover" />}
           </span>
           <div className="flex flex-col gap-2">
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-control bg-sunk px-4 text-[15px] font-semibold text-tint focus-within:outline-2 focus-within:outline-tint">
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white/12 px-5 text-[15px] font-semibold focus-within:outline-2 focus-within:outline-tint">
               {busy ? "Yükleniyor…" : form.imageUrl ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}
               <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
@@ -77,7 +77,7 @@ function MaterialForm({ material, onClose }: { material?: Material; onClose: () 
           </div>
         </div>
         {failed && <p role="alert" className="text-danger">Fotoğraf yüklenemedi, tekrar dene.</p>}
-        <div className="sheet pl-4">
+        <div className="sheet pl-5">
           {text("name", "Ad")}
           {text("supplier", "Tedarikçi")}
           {text("costNote", "Fiyat")}
@@ -127,7 +127,7 @@ export function MaterialsTab({ adding, setAdding }: { adding: boolean; setAdding
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
         {materials.map((m) => (
           <li key={m.id}>
             <button type="button" onClick={() => setEditing(m)} className="group block w-full text-left">
@@ -135,8 +135,8 @@ export function MaterialsTab({ adding, setAdding }: { adding: boolean; setAdding
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {m.imageUrl && <img src={m.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
               </span>
-              <span className="mt-2 block truncate text-[15px] font-medium">{m.name}</span>
-              <span className="block truncate text-[15px] text-ink-3">{[m.supplier, m.costNote].filter(Boolean).join(" · ")}</span>
+              <span className="mt-2.5 block truncate px-1 text-[15px] font-medium">{m.name}</span>
+              <span className="block truncate px-1 text-[15px] text-ink-3">{[m.supplier, m.costNote].filter(Boolean).join(" · ")}</span>
             </button>
           </li>
         ))}

@@ -110,9 +110,9 @@ export const MOOD_LABEL: Record<MoodKey, string> = {
 };
 
 export const MOOD_COLOR: Record<MoodKey, string> = {
-  flowing: "#c98f1d",
-  calm: "#3f7396",
-  grounded: "#5f7a55",
-  tired: "#8b8578",
-  stressed: "#b04a4a",
+  flowing: "#f0a02b",
+  calm: "#3f74ff",
+  grounded: "#4db389",
+  tired: "#8d86a6",
+  stressed: "#ef4a30",
 };

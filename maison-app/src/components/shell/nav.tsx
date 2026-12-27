@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, Compass, Folder, Search, Settings, CircleCheck } from "lucide-react";
+import { BookOpen, CalendarDays, Compass, Folder, Plus, Search, Settings, CircleCheck } from "lucide-react";
 import { useStore, type ViewName } from "@/lib/store";
 import { useSaveStatus } from "@/lib/save-status";
 import { flushPendingWrite } from "@/lib/db-storage";
@@ -20,7 +20,7 @@ export function SaveError() {
   const status = useSaveStatus((s) => s.status);
   if (status !== "error") return null;
   return (
-    <div role="alert" style={{ background: "var(--raised)" }} className="sheet sticky top-14 z-30 mb-4 mt-2 flex items-center gap-3 pl-4 pr-2 shadow-[0_4px_20px_rgb(0_0_0/0.18)]">
+    <div role="alert" className="sticky top-16 z-30 mb-4 mt-2 flex items-center gap-3 rounded-full bg-white pl-5 pr-3 text-black">
       <p className="min-w-0 flex-1 py-2.5 text-[15px]">Son değişiklikler kaydedilemedi.</p>
       <button type="button" onClick={() => void flushPendingWrite()} className="min-h-11 px-2 font-semibold">
         Tekrar dene
@@ -40,26 +40,26 @@ export function Sidebar() {
       type="button"
       onClick={() => setView(view)}
       aria-current={current === view ? "page" : undefined}
-      className={`flex min-h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-[15px] ${
-        current === view ? "bg-sunk font-semibold" : ""
+      className={`flex min-h-11 w-full items-center gap-3 rounded-full px-4 text-[16px] transition-colors ${
+        current === view ? "bg-white font-semibold text-black" : "text-ink-2 hover:text-ink"
       }`}
     >
-      <IconEl size={18} strokeWidth={1.9} className="text-tint" />
+      <IconEl size={19} strokeWidth={1.9} />
       {label}
     </button>
   );
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[240px] shrink-0 flex-col border-r border-rule bg-(--sidebar) px-3 py-4 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col px-4 py-5 lg:flex">
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
         title="Kısayol: /"
-        className="mb-4 flex min-h-9 items-center gap-2 rounded-[8px] bg-sunk px-2.5 text-[15px] text-ink-2"
+        className="mb-6 flex min-h-11 items-center gap-3 rounded-full bg-white/10 px-4 text-[16px] text-ink-2"
       >
-        <Search size={16} /> Ara
+        <Search size={18} /> Ara
       </button>
-      <nav aria-label="Ana gezinme" className="flex flex-col gap-0.5">
+      <nav aria-label="Ana gezinme" className="flex flex-col gap-1">
         {VIEWS.map((v) => item(v.view, v.label, v.icon))}
       </nav>
       <div className="mt-auto">{item("settings", "Ayarlar", Settings)}</div>
@@ -67,31 +67,40 @@ export function Sidebar() {
   );
 }
 
+// Only the buttons take taps; the gap around them passes through to the page.
 export function BottomNav() {
   const current = useStore((s) => s.currentView);
   const setView = useStore((s) => s.setView);
+  const setCaptureOpen = useStore((s) => s.setCaptureOpen);
   return (
-    <nav
-      aria-label="Alt gezinme"
-      className="bar fixed inset-x-0 bottom-0 z-20 flex h-[var(--nav-h)] items-start shadow-[0_-0.5px_0_var(--separator)] lg:hidden"
-    >
-      {VIEWS.map(({ view, label, icon: IconEl }) => (
-        <button
-          key={view}
-          type="button"
-          onClick={() => {
-            if (current === view) window.scrollTo({ top: 0, behavior: "smooth" });
-            setView(view);
-          }}
-          aria-current={current === view ? "page" : undefined}
-          className={`flex h-[52px] flex-1 flex-col items-center justify-center gap-[3px] text-[11px] font-medium tracking-normal ${
-            current === view ? "text-tint" : "text-ink-3"
-          }`}
-        >
-          <IconEl size={24} strokeWidth={current === view ? 2.1 : 1.7} />
-          {label}
-        </button>
-      ))}
-    </nav>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-[calc(var(--nav-h)+36px)] items-end justify-center gap-2.5 bg-gradient-to-t from-black from-35% to-transparent px-4 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
+      <nav aria-label="Alt gezinme" className="pointer-events-auto flex rounded-full bg-[#1b1b1e] p-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
+        {VIEWS.map(({ view, label, icon: IconEl }) => (
+          <button
+            key={view}
+            type="button"
+            aria-label={label}
+            onClick={() => {
+              if (current === view) window.scrollTo({ top: 0, behavior: "smooth" });
+              setView(view);
+            }}
+            aria-current={current === view ? "page" : undefined}
+            className={`flex h-12 w-[clamp(44px,13vw,52px)] items-center justify-center rounded-full transition-colors ${
+              current === view ? "bg-white text-black" : "text-ink-2"
+            }`}
+          >
+            <IconEl size={21} strokeWidth={1.9} />
+          </button>
+        ))}
+      </nav>
+      <button
+        type="button"
+        aria-label="Ekle"
+        onClick={() => setCaptureOpen(true)}
+        className="pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-tint text-black transition-transform active:scale-95"
+      >
+        <Plus size={26} strokeWidth={2.2} />
+      </button>
+    </div>
   );
 }

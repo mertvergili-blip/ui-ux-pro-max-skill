@@ -48,8 +48,8 @@ function Lightbox({ project, index, setIndex }: { project: CollectionFolder; ind
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {images.length > 1 && (
           <>
-            <IconButton label="Önceki görsel" onClick={() => go(-1)}><ChevronLeft size={22} /></IconButton>
-            <IconButton label="Sonraki görsel" onClick={() => go(1)}><ChevronRight size={22} /></IconButton>
+            <IconButton className="bg-white/12" label="Önceki görsel" onClick={() => go(-1)}><ChevronLeft size={20} /></IconButton>
+            <IconButton className="bg-white/12" label="Sonraki görsel" onClick={() => go(1)}><ChevronRight size={22} /></IconButton>
           </>
         )}
         {image.insight ? (
@@ -136,10 +136,10 @@ export function Gallery({ project }: { project: CollectionFolder }) {
       />
       {failed > 0 && <p role="alert" className="mb-3 text-danger">{failed} görsel yüklenemedi, tekrar dene.</p>}
       {images.length > 0 ? (
-        <ul className="grid grid-cols-3 gap-[3px] overflow-hidden rounded-card sm:grid-cols-4">
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {images.map((img, i) => (
             <li key={img.id}>
-              <button type="button" onClick={() => setIndex(i)} aria-label={`Görsel ${i + 1}, büyüt`} className="block aspect-square w-full bg-sunk">
+              <button type="button" onClick={() => setIndex(i)} aria-label={`Görsel ${i + 1}, büyüt`} className="block aspect-square w-full overflow-hidden rounded-[22px] bg-sunk">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.dataUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
@@ -151,7 +151,7 @@ export function Gallery({ project }: { project: CollectionFolder }) {
           type="button"
           onClick={() => input.current?.click()}
           disabled={Boolean(progress)}
-          className="sheet flex min-h-12 w-full items-center gap-2.5 px-3 text-tint"
+          className="sheet flex min-h-14 w-full items-center gap-3 px-5"
         >
           <ImagePlus size={22} strokeWidth={1.8} />
           {progress ? `${progress.done + 1}/${progress.total} yükleniyor` : "Görsel ekle"}

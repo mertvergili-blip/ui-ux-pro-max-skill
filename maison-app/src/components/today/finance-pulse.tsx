@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Balance, Figure, glow } from "@/components/gauge";
 
 const COINS = [
-  { id: "bitcoin", symbol: "BTC", name: "Bitcoin" },
-  { id: "ethereum", symbol: "ETH", name: "Ethereum" },
-  { id: "solana", symbol: "SOL", name: "Solana" },
+  { id: "bitcoin", name: "Bitcoin", rim: "var(--color-gold)" },
+  { id: "ethereum", name: "Ethereum", rim: "#5b5bf0" },
+  { id: "solana", name: "Solana", rim: "var(--color-sage)" },
 ] as const;
 
 type Prices = Partial<Record<(typeof COINS)[number]["id"], { usd: number; usd_24h_change: number }>>;
@@ -38,24 +39,26 @@ export function FinancePulse() {
 
   return (
     <>
-      <ul className="sheet tabular-nums">
-        {COINS.map(({ id, symbol, name }) => {
+      <ul className="grid grid-cols-2 gap-2.5">
+        {COINS.map(({ id, name, rim }, i) => {
           const coin = prices[id];
           const change = coin?.usd_24h_change;
           return (
-            <li key={id} className="ml-4 flex items-center border-b border-rule py-2.5 pr-4 last:border-0">
-              <span className="flex-1"><span className="block font-semibold">{symbol}</span><span className="block text-[13px] text-ink-3">{name}</span></span>
-              <span className="font-semibold">
-                {coin ? `$${coin.usd.toLocaleString("tr-TR", { maximumFractionDigits: coin.usd > 100 ? 0 : 2 })}` : "–"}
+            <li key={id} className={`glow flex min-h-[132px] flex-col p-5 ${i === 0 ? "col-span-2" : ""}`} style={glow(rim)}>
+              <span className="flex justify-between gap-2 text-[15px] font-medium">
+                {name}
+                {change !== undefined && <span className="tabular-nums">{change >= 0 ? "+" : "−"}%{Math.abs(change).toFixed(1).replace(".", ",")}</span>}
               </span>
-              <span className={`ml-4 min-w-[72px] rounded-[6px] px-2 py-1 text-right text-[15px] font-semibold ${change === undefined ? "" : change >= 0 ? "bg-[#1f7d35] text-white" : "bg-[#d1261d] text-white"}`}>
-                {change !== undefined && `${change >= 0 ? "+" : "−"}%${Math.abs(change).toFixed(1).replace(".", ",")}`}
+              <span className={`mt-auto pt-4 leading-none ${i === 0 ? "text-[44px]" : "text-[29px]"}`}>
+                {coin ? <Figure text={coin.usd.toLocaleString("tr-TR", { maximumFractionDigits: coin.usd > 100 ? 0 : 2 })} /> : "–"}
+                <span className="sr-only"> dolar</span>
               </span>
+              <span className="mt-3 block"><Balance value={change ?? 0} range={10} /></span>
             </li>
           );
         })}
       </ul>
-      {failed && <p className="mt-1 text-[14px] text-ink-3">Fiyatlar şu an güncellenemiyor.</p>}
+      {failed && <p className="mt-2 px-1 text-[14px] text-ink-3">Fiyatlar şu an güncellenemiyor.</p>}
     </>
   );
 }

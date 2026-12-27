@@ -94,8 +94,10 @@ export function MapTab() {
               key={i}
               ref={(el) => { if (el) lineEls.current.set(i, el); }}
               stroke="var(--label)"
-              strokeOpacity={!selected || e.from === selected || e.to === selected ? 0.45 : 0.1}
+              strokeOpacity={!selected || e.from === selected || e.to === selected ? 0.8 : 0.15}
               strokeWidth={1.5}
+              strokeDasharray="1 7"
+              strokeLinecap="round"
             />
           ))}
           {start.map((n) => {
@@ -128,11 +130,12 @@ export function MapTab() {
                 onPointerCancel={() => { drag.current = null; }}
               >
                 <circle r={r + 12} fill="transparent" />
+                <circle r={r + 14} fill={fill} opacity={0.22} />
                 <circle r={r} fill={fill} />
                 {image && (
                   <image href={image} x={-r} y={-r} width={r * 2} height={r * 2} preserveAspectRatio="xMidYMid slice" style={{ clipPath: "circle(50%)" }} />
                 )}
-                <text y={-r - 9} textAnchor="middle" fontSize={17} fontWeight={n.category === "collection" ? 600 : 400} fill="var(--label)">{n.label}</text>
+                <text y={-r - 20} textAnchor="middle" fontSize={17} fontWeight={n.category === "collection" ? 600 : 400} fill="var(--label)">{n.label}</text>
               </g>
             );
           })}

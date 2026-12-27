@@ -10,6 +10,7 @@ import { rankTrendRadar, dnaTasteLabels } from "@/lib/trend-radar";
 import { buildDnaGraph } from "@/lib/dna-data";
 import { uploadImage } from "@/lib/images";
 import { useUndoStore } from "@/lib/undo-toast";
+import { glow } from "@/components/gauge";
 import { Button, Dialog, PageHeader, SectionTitle } from "@/components/ui";
 
 function Photo({ src, onFail }: { src: string; onFail: () => void }) {
@@ -30,9 +31,9 @@ function News({ item, lead, matches }: { item: RunwayNewsItem; lead: boolean; ma
             <Photo src={item.image!} onFail={() => setFailed(true)} />
           </span>
         )}
-        <span className="block p-4 lg:p-5">
+        <span className="block p-5 lg:p-7">
           {item.source && <span className="mb-1 block text-[13px] font-semibold text-ink-3">{item.source}</span>}
-          <span className={`block font-bold leading-[1.2] tracking-[-0.018em] ${lead ? "text-[24px] lg:text-[28px]" : "text-[19px]"}`}>{item.title}</span>
+          <span className={`block font-semibold leading-[1.18] tracking-[-0.025em] ${lead ? "text-[24px] lg:text-[28px]" : "text-[19px]"}`}>{item.title}</span>
           {item.sub && <span className="mt-1.5 line-clamp-3 text-[15px] text-ink-2">{item.sub}</span>}
           <span className="mt-2.5 block text-[13px] text-ink-3">
             {[item.tag, matches?.length ? `${matches.join(", ")} ile ilgili` : null].filter(Boolean).join(" · ")}
@@ -77,7 +78,7 @@ function Looks() {
       <SectionTitle>Görsel arşiv</SectionTitle>
       {failed && <p role="alert" className="mb-3 text-danger">Fotoğraf yüklenemedi, tekrar dene.</p>}
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-        <label className="flex aspect-[3/4] w-[168px] shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-card bg-sheet text-tint focus-within:outline-2 focus-within:outline-tint sm:w-[210px]">
+        <label className="flex aspect-[3/4] w-[168px] shrink-0 cursor-pointer snap-start flex-col items-center justify-center gap-1 rounded-card bg-sheet focus-within:outline-2 focus-within:outline-tint sm:w-[210px]">
           <ImagePlus size={24} />
           {busy ? "Yükleniyor…" : "Fotoğraf ekle"}
           <input type="file" accept="image/*" multiple disabled={busy} className="sr-only" onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void add(files); }} />
@@ -111,10 +112,10 @@ function Challenge() {
   const toggle = useStore((s) => s.toggleCapsuleComplete);
   if (!challenge) return null;
   return (
-    <section className="sheet mb-7 flex items-center gap-4 p-4">
+    <section className="glow mb-6 flex items-center gap-4 p-5" style={glow("var(--color-sage)")}>
       <div className="min-w-0 flex-1">
-        <h2 className="text-[13px] font-semibold text-ink-3">Bugünün egzersizi</h2>
-        <p className={`font-semibold ${done ? "text-ink-3 line-through" : ""}`}>{challenge.text}</p>
+        <h2 className="mb-1 text-[14px] text-white/85">Bugünün egzersizi</h2>
+        <p className={`font-semibold ${done ? "text-white/70 line-through" : ""}`}>{challenge.text}</p>
       </div>
       <Button onClick={() => toggle(challenge.id)}>{done ? "Geri al" : "Yaptım"}</Button>
     </section>
@@ -162,7 +163,7 @@ export function DiscoverView() {
           </div>
         )}
         {Array.isArray(news) && (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {news.map((n, i) => <News key={n.link ?? n.title} item={n} lead={i === 0} matches={matches.get(n.title)} />)}
           </ul>
         )}

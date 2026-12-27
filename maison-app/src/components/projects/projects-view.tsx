@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Folder } from "lucide-react";
 import { useStore, type CollectionFolder } from "@/lib/store";
-import { daysLeft } from "@/lib/dates";
+import { dateKey, daysBetween } from "@/lib/dates";
+import { glow } from "@/components/gauge";
 import { Button, Dialog, Empty, PageHeader, SectionTitle, Segmented } from "@/components/ui";
 import { ProjectDetail } from "./project-detail";
 import { MaterialsTab } from "./materials-tab";
@@ -84,26 +85,40 @@ function NewProject({ onClose }: { onClose: () => void }) {
   );
 }
 
+// On a phone the cards overlap like a wallet: each keeps its name and its
+// countdown in view, and the last one lies open.
 function ProjectCard({ project }: { project: CollectionFolder }) {
   const openProject = useStore((s) => s.openProject);
   const open = useStore((s) => s.tasks.filter((t) => t.projectId === project.id && !t.done).length);
-  const cover = project.images?.[0]?.dataUrl;
+  const covers = project.images?.slice(0, 3) ?? [];
   const done = project.status === "Archived";
+  const days = !done && project.deadlineDate ? daysBetween(dateKey(), project.deadlineDate) : null;
 
   return (
-    <li>
-      <button type="button" onClick={() => openProject(project.id)} className="block w-full text-left transition-opacity active:opacity-60">
-        <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card" style={{ background: project.accent }}>
-          {cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <Folder size={52} strokeWidth={1.3} className="text-white/85" />
+    <li className="not-first:max-sm:-mt-[132px]">
+      <button
+        type="button"
+        onClick={() => openProject(project.id)}
+        className="glow flex h-[244px] w-full flex-col p-5 text-left transition-transform active:scale-[0.985] max-sm:[filter:drop-shadow(0_-10px_14px_rgb(0_0_0/0.55))] sm:h-[300px]"
+        style={glow(project.accent)}
+      >
+        <span className="flex h-[72px] shrink-0 items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="line-clamp-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.03em]">{project.name}</span>
+            <span className="mt-0.5 block truncate text-[14px] text-white/85">{open ? `${open} görev` : project.sub || (done ? "Tamamlandı" : "Görev yok")}</span>
+          </span>
+          {days !== null && (
+            <span className="flex shrink-0 flex-col items-end">
+              <span className="dot text-[40px]">{Math.abs(days)}</span>
+              <span className="mt-1 text-[13px] text-white/85">{days < 0 ? "gün geçti" : "gün kaldı"}</span>
+            </span>
           )}
         </span>
-        <span className="mt-2 block truncate text-[15px] font-medium">{project.name}</span>
-        <span className="block truncate text-[15px] text-ink-3">
-          {(!done && project.deadlineDate && daysLeft(project.deadlineDate)) || (open ? `${open} görev` : project.sub || "Görev yok")}
+        <span className="mt-auto flex h-[112px] gap-2 sm:h-[176px]">
+          {covers.length > 0 ? covers.map((c) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={c.id} src={c.dataUrl} alt="" className="h-full min-w-0 flex-1 rounded-[16px] object-cover" />
+          )) : <span aria-hidden className="h-full flex-1 rounded-[16px] bg-[radial-gradient(rgb(255_255_255/0.35)_1px,transparent_1.3px)] bg-[length:12px_12px] [mask-image:radial-gradient(closest-side,black,transparent)]" />}
         </span>
       </button>
     </li>
@@ -114,7 +129,7 @@ function ProjectGrid({ onAdd }: { onAdd: () => void }) {
   const projects = useStore((s) => s.collections);
   const active = projects.filter((p) => p.status !== "Archived");
   const done = projects.filter((p) => p.status === "Archived");
-  const grid = "grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 2xl:grid-cols-5";
+  const grid = "sm:grid sm:grid-cols-2 sm:gap-3 xl:grid-cols-3";
 
   if (projects.length === 0) {
     return <Empty icon={<Folder size={52} strokeWidth={1.3} />} title="Proje yok" action={<Button variant="text" onClick={onAdd}>Yeni proje</Button>} />;
@@ -144,7 +159,7 @@ export function ProjectsView() {
     <>
       <PageHeader
         title="Projeler"
-        leading={tab !== "map" && <Button variant="text" onClick={add}>{tab === "projects" ? "Yeni proje" : "Yeni malzeme"}</Button>}
+        leading={tab !== "map" && <Button onClick={add}>{tab === "projects" ? "Yeni proje" : "Yeni malzeme"}</Button>}
       />
       <Segmented
         label="Projeler bölümü"

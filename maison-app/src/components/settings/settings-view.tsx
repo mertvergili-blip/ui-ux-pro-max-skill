@@ -7,13 +7,13 @@ import { compileYearArchive, downloadTextFile } from "@/lib/year-archive";
 import { selectCurrentStreak } from "@/lib/streak";
 import { dateKey } from "@/lib/dates";
 import { Bell, ChevronLeft, FileText, HardDriveDownload, LogOut } from "lucide-react";
-import { Button, PageHeader, Segmented } from "@/components/ui";
+import { Button, PageHeader } from "@/components/ui";
 
-function Row({ icon, color, title, detail, children }: { icon: React.ReactNode; color: string; title: string; detail?: string; children?: React.ReactNode }) {
+function Row({ icon, title, detail, children }: { icon: React.ReactNode; title: string; detail?: string; children?: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3.5 pl-4">
-      <span aria-hidden className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[7px] text-white" style={{ background: color }}>{icon}</span>
-      <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 border-b border-rule py-2 pr-2 in-[li:last-child]:border-0">
+    <li className="flex items-center gap-4 pl-4">
+      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">{icon}</span>
+      <div className="flex min-h-[76px] min-w-0 flex-1 items-center gap-3 border-b border-rule py-3 pr-3 in-[li:last-child]:border-0">
         <div className="min-w-0 flex-1">
           <h2>{title}</h2>
           {detail && <p className="text-[13px] text-ink-3">{detail}</p>}
@@ -21,37 +21,6 @@ function Row({ icon, color, title, detail, children }: { icon: React.ReactNode; 
         {children}
       </div>
     </li>
-  );
-}
-
-type Theme = "auto" | "light" | "dark";
-
-function Appearance() {
-  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme as Theme | undefined) ?? "auto");
-  const pick = (next: Theme) => {
-    setTheme(next);
-    try {
-      if (next === "auto") {
-        delete document.documentElement.dataset.theme;
-        localStorage.removeItem("maison-theme");
-      } else {
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem("maison-theme", next);
-      }
-    } catch {
-      // Private mode: the choice lasts until the tab closes.
-    }
-  };
-  return (
-    <section className="mb-7">
-      <h2 className="mb-2 px-4 text-[13px] text-ink-3">Görünüm</h2>
-      <Segmented
-        label="Görünüm"
-        value={theme}
-        onChange={pick}
-        options={[{ value: "auto", label: "Otomatik" }, { value: "light", label: "Açık" }, { value: "dark", label: "Koyu" }]}
-      />
-    </section>
   );
 }
 
@@ -110,7 +79,7 @@ function Notifications() {
   }[state];
 
   return (
-    <Row icon={<Bell size={17} />} color="#e0352b" title="Bildirimler" detail={detail}>
+    <Row icon={<Bell size={17} />} title="Bildirimler" detail={detail}>
       {(state === "on" || state === "off") && (
         <button
           type="button"
@@ -119,9 +88,9 @@ function Notifications() {
           aria-label="Bildirimler"
           onClick={toggle}
           disabled={busy}
-          className={`mr-2 flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-[2px] transition-colors ${state === "on" ? "bg-[#34c759]" : "bg-sunk"}`}
+          className={`mr-2 flex h-[31px] w-[51px] shrink-0 items-center rounded-full p-[2px] transition-colors ${state === "on" ? "bg-tint" : "bg-white/20"}`}
         >
-          <span className={`h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.2)] transition-transform ${state === "on" ? "translate-x-5" : ""}`} />
+          <span className={`h-[27px] w-[27px] rounded-full transition-transform ${state === "on" ? "translate-x-5 bg-black" : "bg-white"}`} />
         </button>
       )}
     </Row>
@@ -156,18 +125,17 @@ export function SettingsView() {
     <div className="mx-auto max-w-[640px]">
       <PageHeader
         title="Ayarlar"
-        leading={<Button variant="text" onClick={() => setView("today")} className="lg:hidden"><ChevronLeft size={24} className="-mx-1.5" /> Bugün</Button>}
+        leading={<Button onClick={() => setView("today")} className="!pl-3.5 lg:!hidden"><ChevronLeft size={20} /> Bugün</Button>}
       />
-      <Appearance />
       <ul className="sheet">
         <Notifications />
-        <Row icon={<HardDriveDownload size={17} />} color="#0071e3" title="Yedek" detail="Görev, not, günlük ve proje kayıtların. Fotoğraflar dahil değil.">
-          <Button variant="text" onClick={backup}>İndir</Button>
+        <Row icon={<HardDriveDownload size={17} />} title="Yedek" detail="Görev, not, günlük ve proje kayıtların. Fotoğraflar dahil değil.">
+          <Button onClick={backup}>İndir</Button>
         </Row>
-        <Row icon={<FileText size={17} />} color="#c4851c" title="Yıl özeti" detail="Projelerin ve günlüğünden kısa bir metin dosyası.">
-          <Button variant="text" onClick={year}>İndir</Button>
+        <Row icon={<FileText size={17} />} title="Yıl özeti" detail="Projelerin ve günlüğünden kısa bir metin dosyası.">
+          <Button onClick={year}>İndir</Button>
         </Row>
-        <Row icon={<LogOut size={17} />} color="#6c6c70" title="Oturum">
+        <Row icon={<LogOut size={17} />} title="Oturum">
           <Button
             variant="danger"
             disabled={leaving}

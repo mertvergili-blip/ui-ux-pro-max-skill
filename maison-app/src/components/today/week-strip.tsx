@@ -19,12 +19,16 @@ export function WeekStrip() {
   const shift = (weeks: number) => setSelected(addDays(selected, weeks * 7));
 
   return (
-    <div className="-mx-2 mb-6 flex items-center lg:mx-0">
-      <IconButton label="Önceki hafta" onClick={() => shift(-1)} className="!w-8">
-        <ChevronLeft size={20} />
-      </IconButton>
+    <div className="mb-4">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="text-ink-2">{format(selected, { day: "numeric", month: "long", weekday: "long" })}</p>
+        <div className="-mr-2 flex">
+          <IconButton label="Önceki hafta" onClick={() => shift(-1)}><ChevronLeft size={20} /></IconButton>
+          <IconButton label="Sonraki hafta" onClick={() => shift(1)}><ChevronRight size={20} /></IconButton>
+        </div>
+      </div>
       <div
-        className="grid flex-1 grid-cols-7"
+        className="flex justify-between lg:justify-start lg:gap-3"
         onTouchStart={(e) => { startX.current = e.touches[0].clientX; }}
         onTouchEnd={(e) => {
           const dx = e.changedTouches[0].clientX - (startX.current ?? 0);
@@ -41,26 +45,17 @@ export function WeekStrip() {
               onClick={() => setSelected(day)}
               aria-pressed={active}
               aria-label={`${format(day, { weekday: "long", day: "numeric", month: "long" })}${count ? `, ${count} iş` : ""}`}
-              className="flex flex-col items-center gap-1 py-1"
+              className={`flex h-[64px] w-[clamp(42px,12.4vw,52px)] flex-col items-center justify-center gap-1 rounded-full transition-colors ${
+                active ? "bg-white text-black" : `shadow-[inset_0_0_0_1px_rgb(255_255_255/0.2)] ${day === today ? "text-tint" : ""}`
+              }`}
             >
-              <span className="text-[12px] font-medium text-ink-3">{format(day, { weekday: "short" })}</span>
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-full text-[20px] tabular-nums ${
-                  active
-                    ? day === today ? "bg-tint font-semibold text-white" : "bg-ink font-semibold text-paper"
-                    : day === today ? "font-semibold text-tint" : ""
-                }`}
-              >
-                {Number(day.slice(8))}
-              </span>
-              <span aria-hidden className={`h-[5px] w-[5px] rounded-full ${count ? "bg-ink-3" : ""}`} />
+              <span className={`text-[12px] ${active ? "text-black/70" : "text-ink-3"}`}>{format(day, { weekday: "short" })}</span>
+              <span className="text-[18px] font-medium leading-none tabular-nums">{Number(day.slice(8))}</span>
+              <span aria-hidden className={`h-1 w-1 rounded-full ${count ? "bg-current" : ""}`} />
             </button>
           );
         })}
       </div>
-      <IconButton label="Sonraki hafta" onClick={() => shift(1)} className="!w-8">
-        <ChevronRight size={20} />
-      </IconButton>
     </div>
   );
 }

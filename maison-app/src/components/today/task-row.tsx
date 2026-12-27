@@ -34,8 +34,8 @@ export function CheckCircle({
     >
       <span
         className={`flex items-center justify-center rounded-full border-[1.5px] transition-colors ${
-          small ? "h-5 w-5" : "h-[23px] w-[23px]"
-        } ${done ? "border-tint bg-tint text-white" : "border-ink-3/60 group-hover:border-tint"}`}
+          small ? "h-5 w-5" : "h-6 w-6"
+        } ${done ? "border-tint bg-tint text-black" : "border-ink-3/60 group-hover:border-tint"}`}
       >
         {done && <Check size={small ? 12 : 15} strokeWidth={3} />}
       </span>
@@ -167,8 +167,8 @@ export function TaskRow({ task, showProject = true }: { task: Task; showProject?
   ].filter(Boolean);
 
   return (
-    <li className="relative before:absolute before:bottom-0 before:left-12 before:right-0 before:h-px before:bg-rule last:before:hidden">
-      <div className="flex items-center pl-1">
+    <li className="relative before:absolute before:bottom-0 before:left-[52px] before:right-0 before:h-px before:bg-rule last:before:hidden">
+      <div className="flex items-center pl-1.5">
         <CheckCircle done={task.done} label={task.text} onClick={() => toggleTask(task.id)} />
         <button
           type="button"
@@ -208,9 +208,9 @@ export function AddTask({ dueDate, projectId }: { dueDate?: string; projectId?: 
         addTask(text.trim(), { dueDate, projectId });
         setText("");
       }}
-      className="flex items-center pl-1 pr-2"
+      className="flex items-center pl-1.5 pr-2"
     >
-      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center text-tint"><Plus size={22} /></span>
+      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-3"><Plus size={22} /></span>
       <input
         aria-label="Görev ekle"
         value={text}

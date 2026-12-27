@@ -20,7 +20,7 @@ function Note({ note }: { note: AiNote }) {
   const { updateNote, removeNote, restoreNote, addTask } = useStore.getState();
   const showUndo = useUndoStore((s) => s.show);
   return (
-    <li className="sheet px-4 pb-1.5 pt-3.5">
+    <li className="sheet px-5 pb-2 pt-4">
       <textarea
         aria-label="Not"
         defaultValue={note.content}
@@ -35,7 +35,7 @@ function Note({ note }: { note: AiNote }) {
           aria-label="Kategori"
           value={note.type}
           onChange={(e) => updateNote(note.id, { type: e.target.value as SuggestionType })}
-          className="-ml-1 min-h-9 bg-transparent text-[15px] text-tint"
+          className="-ml-1 min-h-9 bg-transparent text-[15px] text-ink"
         >
           {Object.entries(LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -81,7 +81,7 @@ export function NotesTab() {
               type="button"
               aria-pressed={filter === t}
               onClick={() => setFilter(t)}
-              className={`min-h-11 rounded-full px-4 text-[15px] ${filter === t ? "bg-tint font-semibold text-white" : "bg-sheet"}`}
+              className={`min-h-11 rounded-full px-4 text-[15px] ${filter === t ? "bg-white font-semibold text-black" : "bg-white/10"}`}
             >
               {t ? LABEL[t] : "Hepsi"}
             </button>
