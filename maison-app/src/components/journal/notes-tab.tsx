@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { NotebookPen, Trash2 } from "lucide-react";
 import { useStore, type AiNote, type SuggestionType } from "@/lib/store";
 import { useUndoStore } from "@/lib/undo-toast";
 import { dateKey, relativeDay } from "@/lib/dates";
-import { Button, IconButton } from "@/components/ui";
+import { Button, Empty, IconButton } from "@/components/ui";
 
 const LABEL: Record<SuggestionType, string> = {
   note: "Not",
@@ -20,7 +20,7 @@ function Note({ note }: { note: AiNote }) {
   const { updateNote, removeNote, restoreNote, addTask } = useStore.getState();
   const showUndo = useUndoStore((s) => s.show);
   return (
-    <li className="sheet p-4">
+    <li className="sheet px-4 pb-1.5 pt-3.5">
       <textarea
         aria-label="Not"
         defaultValue={note.content}
@@ -35,7 +35,7 @@ function Note({ note }: { note: AiNote }) {
           aria-label="Kategori"
           value={note.type}
           onChange={(e) => updateNote(note.id, { type: e.target.value as SuggestionType })}
-          className="min-h-9 rounded-full bg-sunk px-3 font-medium text-ink"
+          className="-ml-1 min-h-9 bg-transparent text-[15px] text-tint"
         >
           {Object.entries(LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -54,7 +54,7 @@ function Note({ note }: { note: AiNote }) {
           Göreve çevir
         </Button>
         <IconButton label="Notu sil" onClick={() => { removeNote(note.id); showUndo("Not silindi", () => restoreNote(note)); }}>
-          <Trash2 size={18} />
+          <Trash2 size={18} strokeWidth={1.7} className="text-ink-3" />
         </IconButton>
       </div>
     </li>
@@ -69,7 +69,7 @@ export function NotesTab() {
   const shown = [...notes].reverse().filter((n) => !filter || !types.includes(filter) || n.type === filter);
 
   if (notes.length === 0) {
-    return <Button variant="primary" onClick={() => setCaptureOpen(true)}>İlk notunu yaz</Button>;
+    return <Empty icon={<NotebookPen size={52} strokeWidth={1.3} />} title="Not yok" action={<Button variant="text" onClick={() => setCaptureOpen(true)}>Yeni not</Button>} />;
   }
   return (
     <>
@@ -81,7 +81,7 @@ export function NotesTab() {
               type="button"
               aria-pressed={filter === t}
               onClick={() => setFilter(t)}
-              className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${filter === t ? "border-ink bg-ink text-white" : "border-rule-strong hover:border-ink"}`}
+              className={`min-h-11 rounded-full px-4 text-[15px] ${filter === t ? "bg-tint font-semibold text-white" : "bg-sheet"}`}
             >
               {t ? LABEL[t] : "Hepsi"}
             </button>

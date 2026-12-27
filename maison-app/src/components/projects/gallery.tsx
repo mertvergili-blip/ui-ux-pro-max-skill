@@ -43,7 +43,7 @@ function Lightbox({ project, index, setIndex }: { project: CollectionFolder; ind
     <Dialog wide title={`${index + 1} / ${images.length}`} onClose={() => setIndex(null)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={image.dataUrl} alt="" className="mx-auto max-h-[62dvh] rounded-control object-contain" />
-      {image.insight && <p className="mt-4 rounded-control bg-paper p-4">{image.insight}</p>}
+      {image.insight && <p className="sheet mt-4 p-4">{image.insight}</p>}
       {failed && <p role="alert" className="mt-3 text-danger">AI şu an yanıt vermedi, biraz sonra tekrar dene.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {images.length > 1 && (
@@ -111,12 +111,12 @@ export function Gallery({ project }: { project: CollectionFolder }) {
         setOver(false);
         void add(Array.from(e.dataTransfer.files));
       }}
-      className={over ? "rounded-card outline-2 outline-offset-8 outline-chalk" : ""}
+      className={over ? "rounded-card outline-2 outline-offset-8 outline-tint" : ""}
     >
       <SectionTitle
         action={images.length > 0 && (
           <Button variant="text" onClick={() => input.current?.click()} disabled={Boolean(progress)}>
-            <ImagePlus size={18} /> {progress ? `${progress.done + 1}/${progress.total} yükleniyor` : "Görsel ekle"}
+            {progress ? `${progress.done + 1}/${progress.total} yükleniyor` : "Ekle"}
           </Button>
         )}
       >
@@ -136,12 +136,12 @@ export function Gallery({ project }: { project: CollectionFolder }) {
       />
       {failed > 0 && <p role="alert" className="mb-3 text-danger">{failed} görsel yüklenemedi, tekrar dene.</p>}
       {images.length > 0 ? (
-        <ul className="columns-2 gap-2 sm:columns-3">
+        <ul className="grid grid-cols-3 gap-[3px] overflow-hidden rounded-card sm:grid-cols-4">
           {images.map((img, i) => (
-            <li key={img.id} className="mb-2 break-inside-avoid">
-              <button type="button" onClick={() => setIndex(i)} aria-label={`Görsel ${i + 1}, büyüt`} className="block w-full overflow-hidden rounded-control bg-sunk">
+            <li key={img.id}>
+              <button type="button" onClick={() => setIndex(i)} aria-label={`Görsel ${i + 1}, büyüt`} className="block aspect-square w-full bg-sunk">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.dataUrl} alt="" loading="lazy" className="w-full" />
+                <img src={img.dataUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
               </button>
             </li>
           ))}
@@ -151,9 +151,9 @@ export function Gallery({ project }: { project: CollectionFolder }) {
           type="button"
           onClick={() => input.current?.click()}
           disabled={Boolean(progress)}
-          className="flex h-40 w-full flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-rule-strong font-semibold text-ink-2 hover:border-chalk hover:text-chalk"
+          className="sheet flex min-h-12 w-full items-center gap-2.5 px-3 text-tint"
         >
-          <ImagePlus size={24} />
+          <ImagePlus size={22} strokeWidth={1.8} />
           {progress ? `${progress.done + 1}/${progress.total} yükleniyor` : "Görsel ekle"}
         </button>
       )}

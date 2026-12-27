@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { buildDnaGraph, type DnaNode } from "@/lib/dna-data";
 import { createSimNodes, layoutDnaGraph, resolveLabelCollisions, stepDnaSimulation } from "@/lib/dna-layout";
-import { Button } from "@/components/ui";
+import { Waypoints } from "lucide-react";
+import { Button, Empty } from "@/components/ui";
 
 const W = 900;
 const H = 560;
@@ -57,7 +58,7 @@ export function MapTab() {
   }, [graph, start]);
 
   if (graph.nodes.length === 0) {
-    return <p className="text-ink-2">Haritada henüz proje yok. Proje ekleyip malzeme bağladıkça burada görünür.</p>;
+    return <Empty icon={<Waypoints size={52} strokeWidth={1.3} />} title="Haritada proje yok" />;
   }
 
   const linked = new Set(
@@ -67,10 +68,10 @@ export function MapTab() {
   const look = (n: DnaNode) => {
     if (n.category === "collection") {
       const p = projects.find((c) => `col-${c.id}` === n.id);
-      return { fill: p?.accent ?? "var(--color-ink)", image: p?.images?.[0]?.dataUrl };
+      return { fill: p?.accent ?? "var(--label)", image: p?.images?.[0]?.dataUrl };
     }
     const m = materials.find((x) => `mat-${x.id}` === n.id);
-    return { fill: n.color ?? "var(--color-ink-3)", image: m?.imageUrl };
+    return { fill: n.color ?? "var(--label-3)", image: m?.imageUrl };
   };
 
   const move = (e: React.PointerEvent) => {
@@ -92,7 +93,7 @@ export function MapTab() {
             <line
               key={i}
               ref={(el) => { if (el) lineEls.current.set(i, el); }}
-              stroke="var(--color-ink)"
+              stroke="var(--label)"
               strokeOpacity={!selected || e.from === selected || e.to === selected ? 0.45 : 0.1}
               strokeWidth={1.5}
             />
@@ -131,7 +132,7 @@ export function MapTab() {
                 {image && (
                   <image href={image} x={-r} y={-r} width={r * 2} height={r * 2} preserveAspectRatio="xMidYMid slice" style={{ clipPath: "circle(50%)" }} />
                 )}
-                <text y={-r - 9} textAnchor="middle" fontSize={17} fontWeight={n.category === "collection" ? 600 : 400} fill="var(--color-ink)">{n.label}</text>
+                <text y={-r - 9} textAnchor="middle" fontSize={17} fontWeight={n.category === "collection" ? 600 : 400} fill="var(--label)">{n.label}</text>
               </g>
             );
           })}

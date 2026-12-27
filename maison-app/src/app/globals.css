@@ -1,47 +1,111 @@
 @import "tailwindcss";
 
-/* Pattern paper, ink, and one tailor's-chalk blue. Blue only ever means
-   "act here" or "you are here"; every other colour belongs to a project or
-   a mood the user picked. */
+/* Apple's grouped-list surfaces and label levels. Everything that changes
+   between light and dark is a variable; views never test the theme. */
 @theme inline {
-  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
-}
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
 
-@theme {
-  --color-paper: #f1f3f1;
-  --color-sheet: #ffffff;
-  --color-sunk: #e6e9e6;
-  --color-rule: #d8dcd8;
-  --color-rule-strong: #b3b9b4;
-  --color-ink: #14171a;
-  --color-ink-2: #474d54;
-  --color-ink-3: #616870;
-  --color-chalk: #1f3fd0;
-  --color-chalk-deep: #18329f;
-  --color-chalk-soft: #e3e8fb;
-  --color-danger: #b0281f;
-  --color-good: #1c7548;
+  --color-paper: var(--bg);
+  --color-sheet: var(--cell);
+  --color-sunk: var(--fill);
+  --color-rule: var(--separator);
+  --color-ink: var(--label);
+  --color-ink-2: var(--label-2);
+  --color-ink-3: var(--label-3);
+  --color-tint: var(--tint);
+  --color-tint-press: var(--tint-press);
+  --color-tint-soft: var(--tint-soft);
+  --color-danger: var(--red);
+  --color-good: var(--green);
 
-  --color-gold: #b9831c;
-  --color-blue: #37698a;
-  --color-rose: #b25560;
-  --color-sage: #587450;
-  --color-wine: #7a2e2e;
+  --color-gold: #c4851c;
+  --color-blue: #3b7aa8;
+  --color-rose: #c25b6a;
+  --color-sage: #5e8a5a;
+  --color-wine: #8b3a46;
   --color-bone-dim: #a89c86;
 
-  --radius-card: 14px;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --radius-card: 12px;
   --radius-control: 10px;
 }
 
 :root {
   --nav-h: 0px;
   color-scheme: light;
+  --bg: #f2f2f7;
+  --cell: #ffffff;
+  --fill: rgb(118 118 128 / 0.12);
+  --separator: rgb(60 60 67 / 0.16);
+  --label: #000000;
+  --label-2: #5f5f65;
+  --label-3: #6c6c70;
+  --tint: #0071e3;
+  --tint-press: #0062c4;
+  --tint-soft: rgb(0 113 227 / 0.1);
+  --red: #d70015;
+  --green: #1d7d33;
+  --bar: rgb(249 249 251 / 0.94);
+  --sidebar: #e9e9ee;
+  --raised: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --cell: #1c1c1e;
+    --fill: rgb(118 118 128 / 0.28);
+    --separator: rgb(84 84 88 / 0.6);
+    --label: #ffffff;
+    --label-2: #aeaeb2;
+    --label-3: #98989f;
+    --tint: #0a84ff;
+    --tint-press: #409cff;
+    --tint-soft: rgb(10 132 255 / 0.2);
+    --red: #ff6961;
+    --green: #30d158;
+    --bar: rgb(22 22 24 / 0.94);
+    --sidebar: #1c1c1e;
+    --raised: #636366;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --cell: #1c1c1e;
+  --fill: rgb(118 118 128 / 0.28);
+  --separator: rgb(84 84 88 / 0.6);
+  --label: #ffffff;
+  --label-2: #aeaeb2;
+  --label-3: #98989f;
+  --tint: #0a84ff;
+  --tint-press: #409cff;
+  --tint-soft: rgb(10 132 255 / 0.2);
+  --red: #ff6961;
+  --green: #30d158;
+  --bar: rgb(22 22 24 / 0.94);
+  --sidebar: #1c1c1e;
+  --raised: #636366;
+}
+
+/* Sheets sit one elevation step above the page. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) dialog {
+    --bg: #1c1c1e;
+    --cell: #2c2c2e;
+    --bar: rgb(28 28 30 / 0.94);
+  }
+}
+:root[data-theme="dark"] dialog {
+  --bg: #1c1c1e;
+  --cell: #2c2c2e;
+  --bar: rgb(28 28 30 / 0.94);
 }
 
 @media (max-width: 1023px) {
   :root {
-    --nav-h: calc(60px + env(safe-area-inset-bottom));
+    --nav-h: calc(52px + env(safe-area-inset-bottom));
   }
 }
 
@@ -53,8 +117,9 @@
   body {
     background: var(--color-paper);
     color: var(--color-ink);
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
   }
   button,
   [role="button"],
@@ -67,11 +132,11 @@
     opacity: 0.45;
   }
   :focus-visible {
-    outline: 2px solid var(--color-chalk);
+    outline: 2px solid var(--color-tint);
     outline-offset: 2px;
   }
   ::selection {
-    background: var(--color-chalk);
+    background: var(--color-tint);
     color: white;
   }
   h1,
@@ -80,7 +145,7 @@
     text-wrap: balance;
   }
   dialog::backdrop {
-    background: rgb(20 23 26 / 0.45);
+    background: rgb(0 0 0 / 0.4);
   }
 }
 
@@ -89,48 +154,61 @@
     width: 100%;
     min-height: 44px;
     padding: 10px 12px;
-    border: 1px solid var(--color-rule-strong);
     border-radius: var(--radius-control);
-    background: var(--color-sheet);
-    color: var(--color-ink);
-    font-size: 16px;
+    background: var(--fill);
+    color: var(--label);
+    font-size: 17px;
   }
   /* iOS sizes these to their content and collapses them when empty. */
   .field[type="date"],
   .field[type="time"] {
     -webkit-appearance: none;
     appearance: none;
-    min-width: 112px;
+    min-width: 104px;
   }
   .field::placeholder {
-    color: var(--color-ink-3);
+    color: var(--label-3);
   }
   .field:focus {
-    outline: 2px solid var(--color-chalk);
-    outline-offset: -1px;
-    border-color: transparent;
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
   }
   .sheet {
-    background: var(--color-sheet);
-    border: 1px solid var(--color-rule);
+    background: var(--cell);
     border-radius: var(--radius-card);
   }
-  /* The week selector is a tape measure: minor ticks, a longer one at the
-     middle of each day. */
-  .tape-ticks {
-    height: 12px;
-    background:
-      repeating-linear-gradient(90deg, var(--color-ink-3) 0 1px, transparent 1px calc(100% / 70)) 0 0 /
-        100% 5px no-repeat,
-      repeating-linear-gradient(90deg, var(--color-ink) 0 1px, transparent 1px calc(100% / 14)) 0 0 /
-        100% 11px no-repeat;
-    opacity: 0.55;
+  .bar {
+    background: var(--bar);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
   }
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+dialog[open] {
+  animation: sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+}
+dialog[open]::backdrop {
+  animation: backdrop-in 0.3s ease-out;
+}
+@media (min-width: 640px) {
+  dialog[open] {
+    animation: rise 0.2s ease-out;
   }
 }
 

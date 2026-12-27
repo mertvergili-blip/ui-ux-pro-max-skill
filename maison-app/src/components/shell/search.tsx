@@ -64,9 +64,9 @@ export function Search() {
           }
         }}
         placeholder="Görev, etkinlik, proje, not"
-        className="field text-[18px]"
+        className="field"
       />
-      <ul className="mt-3 min-h-[180px]">
+      <ul className="mt-3 min-h-[40dvh]">
         {results.map((r) => (
           <li key={r.kind + r.id}>
             <button
@@ -75,7 +75,7 @@ export function Search() {
                 r.go();
                 close();
               }}
-              className="flex w-full items-baseline gap-3 rounded-control px-2 py-2.5 text-left hover:bg-sunk"
+              className="flex w-full items-baseline gap-3 border-b border-rule px-1 py-2.5 text-left"
             >
               <span className="w-[92px] shrink-0 text-[13px] text-ink-3">{r.kind}</span>
               <span className="min-w-0 flex-1 truncate">{r.title}</span>

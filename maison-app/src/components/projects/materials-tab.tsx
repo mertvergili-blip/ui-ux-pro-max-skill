@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Layers } from "lucide-react";
 import { useStore, type Material } from "@/lib/store";
 import { useUndoStore } from "@/lib/undo-toast";
 import { dominantColorFromImage } from "@/lib/image-color";
 import { imageAsDataUrl, uploadImage } from "@/lib/images";
-import { Button, Dialog } from "@/components/ui";
+import { Button, Dialog, Empty } from "@/components/ui";
 
 const EMPTY = { name: "", supplier: "", costNote: "", sampleNote: "", colorTag: "#b9831c" };
 
@@ -35,15 +35,21 @@ function MaterialForm({ material, onClose }: { material?: Material; onClose: () 
   };
 
   const text = (key: "name" | "supplier" | "costNote" | "sampleNote", label: string) => (
-    <label className="font-medium">
-      {label}
-      <input value={form[key]} onChange={(e) => set({ [key]: e.target.value })} className="field mt-1 font-normal" />
+    <label className="flex min-h-12 items-center border-b border-rule last:border-0">
+      <span className="w-[96px] shrink-0">{label}</span>
+      <input value={form[key]} onChange={(e) => set({ [key]: e.target.value })} className="min-h-12 min-w-0 flex-1 bg-transparent pr-4 focus:outline-none" />
     </label>
   );
 
   return (
-    <Dialog title={material ? "Malzeme" : "Yeni malzeme"} onClose={onClose}>
+    <Dialog
+      title={material ? "Malzeme" : "Yeni malzeme"}
+      closeLabel="Vazgeç"
+      onClose={onClose}
+      action={<Button type="submit" form="material" variant="text" disabled={!form.name.trim() || busy} className="font-semibold">Kaydet</Button>}
+    >
       <form
+        id="material"
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -60,7 +66,7 @@ function MaterialForm({ material, onClose }: { material?: Material; onClose: () 
             {form.imageUrl && <img src={form.imageUrl} alt="" className="h-full w-full object-cover" />}
           </span>
           <div className="flex flex-col gap-2">
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-control border border-rule-strong px-4 text-[15px] font-semibold focus-within:outline-2 focus-within:outline-chalk hover:border-ink">
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-control bg-sunk px-4 text-[15px] font-semibold text-tint focus-within:outline-2 focus-within:outline-tint">
               {busy ? "Yükleniyor…" : form.imageUrl ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}
               <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
             </label>
@@ -71,59 +77,57 @@ function MaterialForm({ material, onClose }: { material?: Material; onClose: () 
           </div>
         </div>
         {failed && <p role="alert" className="text-danger">Fotoğraf yüklenemedi, tekrar dene.</p>}
-        {text("name", "Ad")}
-        {text("supplier", "Tedarikçi")}
-        {text("costNote", "Fiyat")}
-        {text("sampleNote", "Not")}
+        <div className="sheet pl-4">
+          {text("name", "Ad")}
+          {text("supplier", "Tedarikçi")}
+          {text("costNote", "Fiyat")}
+          {text("sampleNote", "Not")}
+        </div>
         {projects.length > 0 && (
-          <fieldset>
-            <legend className="mb-1 font-medium">Kullanıldığı projeler</legend>
+          <fieldset className="sheet px-4 pb-1">
+            <legend className="sr-only">Kullanıldığı projeler</legend>
             {projects.map((p) => (
               <label key={p.id} className="flex min-h-11 items-center gap-3">
                 <input
                   type="checkbox"
                   checked={links.includes(p.id)}
                   onChange={(e) => set({ linkedCollectionIds: e.target.checked ? [...links, p.id] : links.filter((id) => id !== p.id) })}
-                  className="h-5 w-5 accent-chalk"
+                  className="h-5 w-5 accent-tint"
                 />
                 {p.name}
               </label>
             ))}
           </fieldset>
         )}
-        <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={!form.name.trim() || busy} className="min-h-12 flex-1">Kaydet</Button>
           {material && (
             <Button
               variant="danger"
-              className="min-h-12"
+              className="sheet"
               onClick={() => {
                 onClose();
                 removeMaterial(material.id);
                 showUndo("Malzeme silindi", () => restoreMaterial(material));
               }}
             >
-              Sil
+              Malzemeyi sil
             </Button>
           )}
-        </div>
       </form>
     </Dialog>
   );
 }
 
-export function MaterialsTab() {
+export function MaterialsTab({ adding, setAdding }: { adding: boolean; setAdding: (v: boolean) => void }) {
   const materials = useStore((s) => s.materials);
-  const [editing, setEditing] = useState<Material | "new" | null>(null);
+  const [editing, setEditing] = useState<Material | null>(null);
+
+  if (materials.length === 0 && !adding) {
+    return <Empty icon={<Layers size={52} strokeWidth={1.3} />} title="Malzeme yok" action={<Button variant="text" onClick={() => setAdding(true)}>Yeni malzeme</Button>} />;
+  }
 
   return (
     <>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-        <li>
-          <button type="button" onClick={() => setEditing("new")} className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-rule-strong font-semibold text-ink-2 hover:border-chalk hover:text-chalk">
-            <Plus size={24} /> Malzeme ekle
-          </button>
-        </li>
         {materials.map((m) => (
           <li key={m.id}>
             <button type="button" onClick={() => setEditing(m)} className="group block w-full text-left">
@@ -131,13 +135,13 @@ export function MaterialsTab() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {m.imageUrl && <img src={m.imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
               </span>
-              <span className="mt-2 block font-semibold group-hover:text-chalk">{m.name}</span>
-              <span className="block text-[15px] text-ink-2">{[m.supplier, m.costNote].filter(Boolean).join(" · ")}</span>
+              <span className="mt-2 block truncate text-[15px] font-medium">{m.name}</span>
+              <span className="block truncate text-[15px] text-ink-3">{[m.supplier, m.costNote].filter(Boolean).join(" · ")}</span>
             </button>
           </li>
         ))}
       </ul>
-      {editing && <MaterialForm material={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {(editing || adding) && <MaterialForm material={editing ?? undefined} onClose={() => { setEditing(null); setAdding(false); }} />}
     </>
   );
 }

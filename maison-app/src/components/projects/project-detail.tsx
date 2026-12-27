@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ChevronLeft, Trash2 } from "lucide-react";
 import { useStore, type CollectionFolder } from "@/lib/store";
 import { useUndoStore } from "@/lib/undo-toast";
 import { STUDIO_TEAM, type PersonaFeedback } from "@/lib/studio-team";
@@ -49,16 +49,16 @@ function Notes({ project }: { project: CollectionFolder }) {
   return (
     <section>
       <SectionTitle>Notlar</SectionTitle>
-      <form onSubmit={save} className="mb-3">
-        <textarea aria-label="Not" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Not yaz" className="field resize-y" />
-        {text.trim() && <Button type="submit" variant="primary" className="mt-2">Notu kaydet</Button>}
+      <form onSubmit={save} className="sheet mb-3">
+        <textarea aria-label="Not" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Not yaz" className="block w-full resize-none bg-transparent px-4 py-3 placeholder:text-ink-3 focus:outline-none" />
+        {text.trim() && <div className="flex justify-end px-2"><Button type="submit" variant="text" className="font-semibold">Notu kaydet</Button></div>}
       </form>
-      <ul>
+      <ul className={notes.length ? "sheet" : ""}>
         {notes.map((n) => (
-          <li key={n.id} className="border-b border-rule py-3 last:border-0">
-            <p className="whitespace-pre-wrap">{n.text}</p>
+          <li key={n.id} className="ml-4 border-b border-rule pt-3 last:border-0">
+            <p className="whitespace-pre-wrap pr-4">{n.text}</p>
             {n.insight && n.insightSource === "ai" && <p className="mt-1 text-[15px] text-ink-2">{n.insight}</p>}
-            <div className="mt-1 flex items-center gap-1 text-[14px] text-ink-3">
+            <div className="flex items-center gap-1 text-[15px] text-ink-3">
               <span className="mr-auto">{format(dateKey(new Date(n.createdAt)), { day: "numeric", month: "long" })}</span>
               <Button variant="text" disabled={asking !== null} onClick={() => ask(n.id, n.text)}>
                 {asking === n.id ? "Soruluyor…" : "Fikir al"}
@@ -71,12 +71,12 @@ function Notes({ project }: { project: CollectionFolder }) {
                   showUndo("Not silindi", () => restoreProjectNote(n, index));
                 }}
               >
-                <Trash2 size={18} />
+                <Trash2 size={18} strokeWidth={1.7} className="text-ink-3" />
               </IconButton>
             </div>
             {answers?.id === n.id && (
               answers.feedback ? (
-                <ul className="mt-2 flex flex-col gap-3 rounded-control bg-paper p-4">
+                <ul className="mb-3 mr-4 flex flex-col gap-3 rounded-control bg-sunk p-4 text-[15px]">
                   {STUDIO_TEAM.map((p) => {
                     const message = answers.feedback!.find((f) => f.personaId === p.id)?.message;
                     return message && <li key={p.id}><b className="font-semibold">{p.role}:</b> {message}</li>;
@@ -111,7 +111,7 @@ function Materials({ project }: { project: CollectionFolder }) {
               onClick={() => toggle(m.id, project.id)}
               title="Projeden çıkar"
               aria-label={`${m.name}, projeden çıkar`}
-              className="flex min-h-11 items-center gap-2 rounded-full border border-rule-strong bg-sheet py-1 pl-1.5 pr-4 hover:border-danger hover:text-danger"
+              className="flex min-h-11 items-center gap-2 rounded-full bg-sheet py-1 pl-1.5 pr-4"
             >
               <span className="h-8 w-8 overflow-hidden rounded-full" style={{ background: m.colorTag }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -123,7 +123,7 @@ function Materials({ project }: { project: CollectionFolder }) {
         ))}
       </ul>
       {free.length > 0 && (
-        <select aria-label="Malzeme bağla" value="" onChange={(e) => toggle(e.target.value, project.id)} className="field">
+        <select aria-label="Malzeme bağla" value="" onChange={(e) => toggle(e.target.value, project.id)} className="field !bg-sheet text-tint">
           <option value="">Malzeme bağla</option>
           {free.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
@@ -141,12 +141,12 @@ function Lessons({ project }: { project: CollectionFolder }) {
   return (
     <section>
       <SectionTitle>İşe yaramayanlar</SectionTitle>
-      <ul>
+      <ul className={logs.length ? "sheet" : ""}>
         {logs.map((l) => (
-          <li key={l.id} className="flex items-start gap-2 border-b border-rule py-2">
-            <p className="min-w-0 flex-1 py-1.5">{l.whatDidntWork}{l.why && <span className="block text-[15px] text-ink-2">{l.why}</span>}</p>
+          <li key={l.id} className="ml-4 flex items-start gap-2 border-b border-rule last:border-0">
+            <p className="min-w-0 flex-1 py-2.5">{l.whatDidntWork}{l.why && <span className="block text-[15px] text-ink-2">{l.why}</span>}</p>
             <IconButton label="Kaydı sil" onClick={() => { removeIterationEntry(l.id); showUndo("Kayıt silindi", () => restoreIterationEntry(l)); }}>
-              <Trash2 size={18} />
+              <Trash2 size={18} strokeWidth={1.7} className="text-ink-3" />
             </IconButton>
           </li>
         ))}
@@ -161,11 +161,11 @@ function Lessons({ project }: { project: CollectionFolder }) {
           setWhy("");
         }}
       >
-        <input aria-label="Ne işe yaramadı?" value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Ne işe yaramadı?" className="field" />
+        <input aria-label="Ne işe yaramadı?" value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Ne işe yaramadı?" className="field !bg-sheet" />
         {what.trim() && (
           <>
-            <input aria-label="Neden?" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Neden? (isteğe bağlı)" className="field" />
-            <Button type="submit" variant="primary" className="self-start">Kaydet</Button>
+            <input aria-label="Neden?" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Neden?" className="field !bg-sheet" />
+            <Button type="submit" variant="text" className="self-end font-semibold">Kaydet</Button>
           </>
         )}
       </form>
@@ -183,11 +183,13 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
 
   return (
     <>
-      <Button variant="text" onClick={() => openProject(null)} className="-ml-4 mb-2">
-        <ArrowLeft size={18} /> Projeler
-      </Button>
+      <div className="-ml-2 flex min-h-[52px] items-center pt-[env(safe-area-inset-top)]">
+        <Button variant="text" onClick={() => openProject(null)}>
+          <ChevronLeft size={24} className="-mx-1.5" /> Projeler
+        </Button>
+      </div>
 
-      <header className="mb-8 border-l-[6px] pl-4" style={{ borderColor: project.accent }}>
+      <header className="mb-6">
         <input
           aria-label="Proje adı"
           defaultValue={project.name}
@@ -197,7 +199,7 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
             else e.target.value = project.name;
           }}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          className="-ml-2 w-full rounded-control bg-transparent px-2 text-[30px] font-semibold leading-tight tracking-[-0.02em] hover:bg-sunk focus:bg-sheet lg:text-[36px]"
+          className="w-full bg-transparent text-[34px] font-bold leading-[1.2] tracking-[-0.022em] focus:outline-none"
         />
         <input
           aria-label="Açıklama"
@@ -205,12 +207,12 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
           placeholder="Açıklama ekle"
           onBlur={(e) => patch({ sub: e.target.value.trim() })}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          className="-ml-2 min-h-9 w-full rounded-control bg-transparent px-2 text-ink-2 placeholder:text-ink-3 hover:bg-sunk focus:bg-sheet"
+          className="min-h-9 w-full bg-transparent text-ink-2 placeholder:text-ink-3 focus:outline-none"
         />
       </header>
 
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="flex min-w-0 flex-col gap-10">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex min-w-0 flex-col gap-8">
           <section>
             <SectionTitle>Görevler</SectionTitle>
             <div className="sheet">
@@ -221,22 +223,23 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
           <Gallery project={project} />
         </div>
 
-        <div className="flex min-w-0 flex-col gap-10">
-          <section className="sheet flex flex-col gap-3 p-4">
-            <label className="font-medium">
-              Teslim tarihi
-              {project.deadlineDate && !done && <span className="font-normal text-ink-2"> ({daysLeft(project.deadlineDate)})</span>}
-              <input type="date" value={project.deadlineDate ?? ""} onChange={(e) => patch({ deadlineDate: e.target.value || undefined })} className="field mt-1 font-normal" />
+        <div className="flex min-w-0 flex-col gap-8">
+          <section className="sheet pl-4 *:border-b *:border-rule *:last:border-0">
+            <label className="flex min-h-14 items-center justify-between gap-3 pr-2">
+              <span className="leading-tight">
+                Teslim
+                {project.deadlineDate && !done && <span className="block text-[13px] leading-tight text-ink-3">{daysLeft(project.deadlineDate)}</span>}
+              </span>
+              <input type="date" value={project.deadlineDate ?? ""} onChange={(e) => patch({ deadlineDate: e.target.value || undefined })} className="field !min-h-9 !w-auto !py-1" />
             </label>
-            <AccentPicker value={project.accent} onChange={(accent) => patch({ accent })} />
-            <Button onClick={() => patch({ status: done ? "In Progress" : "Archived" })}>
+            <div className="-ml-2 py-1"><AccentPicker value={project.accent} onChange={(accent) => patch({ accent })} /></div>
+            <button type="button" className="flex min-h-12 w-full items-center text-left text-tint" onClick={() => patch({ status: done ? "In Progress" : "Archived" })}>
               {done ? "Projeyi yeniden aç" : "Projeyi tamamla"}
-            </Button>
-            <div className="flex">
-              <Button variant="text" onClick={() => setPoster(true)}>Poster</Button>
-              <Button
-                variant="danger"
-                className="ml-auto"
+            </button>
+            <button type="button" className="flex min-h-12 w-full items-center text-left text-tint" onClick={() => setPoster(true)}>Poster oluştur</button>
+              <button
+                type="button"
+                className="flex min-h-12 w-full items-center text-left text-danger"
                 onClick={() => {
                   const index = useStore.getState().collections.findIndex((c) => c.id === project.id);
                   openProject(null);
@@ -245,8 +248,7 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
                 }}
               >
                 Projeyi sil
-              </Button>
-            </div>
+              </button>
           </section>
           <Notes project={project} />
           <Materials project={project} />

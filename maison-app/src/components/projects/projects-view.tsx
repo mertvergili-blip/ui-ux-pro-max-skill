@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Folder } from "lucide-react";
 import { useStore, type CollectionFolder } from "@/lib/store";
 import { daysLeft } from "@/lib/dates";
-import { Button, Dialog, PageHeader, SectionTitle, Tabs } from "@/components/ui";
+import { Button, Dialog, Empty, PageHeader, SectionTitle, Segmented } from "@/components/ui";
 import { ProjectDetail } from "./project-detail";
 import { MaterialsTab } from "./materials-tab";
 import { MapTab } from "./map-tab";
@@ -30,7 +30,7 @@ export function AccentPicker({ value, onChange }: { value: string; onChange: (v:
           className="flex h-11 w-11 items-center justify-center rounded-full"
         >
           <span
-            className={`h-8 w-8 rounded-full ${value === a.value ? "outline-2 outline-offset-2 outline-ink" : ""}`}
+            className={`h-8 w-8 rounded-full ${value === a.value ? "outline-2 outline-offset-2 outline-ink-3" : ""}`}
             style={{ background: a.value }}
           />
         </button>
@@ -46,8 +46,14 @@ function NewProject({ onClose }: { onClose: () => void }) {
   const [accent, setAccent] = useState(ACCENTS[0].value);
 
   return (
-    <Dialog title="Yeni proje" onClose={onClose}>
+    <Dialog
+      title="Yeni proje"
+      closeLabel="Vazgeç"
+      onClose={onClose}
+      action={<Button type="submit" form="new-project" variant="text" disabled={!name.trim()} className="font-semibold">Oluştur</Button>}
+    >
       <form
+        id="new-project"
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -64,20 +70,15 @@ function NewProject({ onClose }: { onClose: () => void }) {
           store.openProject(id);
         }}
       >
-        <label className="font-medium">
-          Ad
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="field mt-1 font-normal" />
-        </label>
-        <label className="font-medium">
-          Açıklama (isteğe bağlı)
-          <input value={sub} onChange={(e) => setSub(e.target.value)} className="field mt-1 font-normal" />
-        </label>
-        <label className="font-medium">
-          Teslim tarihi (isteğe bağlı)
-          <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="field mt-1 font-normal" />
-        </label>
-        <AccentPicker value={accent} onChange={setAccent} />
-        <Button type="submit" variant="primary" disabled={!name.trim()} className="min-h-12">Projeyi oluştur</Button>
+        <div className="sheet pl-4">
+          <input autoFocus aria-label="Ad" placeholder="Ad" value={name} onChange={(e) => setName(e.target.value)} className="min-h-12 w-full bg-transparent pr-4 placeholder:text-ink-3 focus:outline-none" />
+          <input aria-label="Açıklama" placeholder="Açıklama" value={sub} onChange={(e) => setSub(e.target.value)} className="min-h-12 w-full border-t border-rule bg-transparent pr-4 placeholder:text-ink-3 focus:outline-none" />
+          <label className="flex min-h-12 items-center justify-between gap-3 border-t border-rule pr-2">
+            Teslim tarihi
+            <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="field !min-h-9 !w-auto !py-1" />
+          </label>
+        </div>
+        <div className="sheet px-2 py-1.5"><AccentPicker value={accent} onChange={setAccent} /></div>
       </form>
     </Dialog>
   );
@@ -91,59 +92,42 @@ function ProjectCard({ project }: { project: CollectionFolder }) {
 
   return (
     <li>
-      <button type="button" onClick={() => openProject(project.id)} className="group block w-full text-left">
-        <span
-          className="relative flex aspect-[4/3] items-end overflow-hidden rounded-card p-4"
-          style={{ background: project.accent }}
-        >
+      <button type="button" onClick={() => openProject(project.id)} className="block w-full text-left transition-opacity active:opacity-60">
+        <span className="relative flex aspect-square items-center justify-center overflow-hidden rounded-card" style={{ background: project.accent }}>
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <span aria-hidden className="line-clamp-3 text-[26px] font-semibold leading-[1.1] tracking-[-0.02em] text-white">{project.name}</span>
+            <Folder size={52} strokeWidth={1.3} className="text-white/85" />
           )}
         </span>
-        <span className="mt-2.5 block text-[17px] font-semibold group-hover:text-chalk">{project.name}</span>
-        <span className="block text-[15px] text-ink-2">
-          {[
-            !done && project.deadlineDate ? daysLeft(project.deadlineDate) : null,
-            open ? `${open} açık görev` : null,
-            project.sub || null,
-          ].filter(Boolean).join(" · ")}
+        <span className="mt-2 block truncate text-[15px] font-medium">{project.name}</span>
+        <span className="block truncate text-[15px] text-ink-3">
+          {(!done && project.deadlineDate && daysLeft(project.deadlineDate)) || (open ? `${open} görev` : project.sub || "Görev yok")}
         </span>
       </button>
     </li>
   );
 }
 
-function ProjectGrid() {
+function ProjectGrid({ onAdd }: { onAdd: () => void }) {
   const projects = useStore((s) => s.collections);
-  const [adding, setAdding] = useState(false);
   const active = projects.filter((p) => p.status !== "Archived");
   const done = projects.filter((p) => p.status === "Archived");
-  const grid = "grid grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-3 lg:gap-x-6 2xl:grid-cols-4";
+  const grid = "grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 2xl:grid-cols-5";
 
+  if (projects.length === 0) {
+    return <Empty icon={<Folder size={52} strokeWidth={1.3} />} title="Proje yok" action={<Button variant="text" onClick={onAdd}>Yeni proje</Button>} />;
+  }
   return (
     <>
-      <ul className={grid}>
-        {active.map((p) => <ProjectCard key={p.id} project={p} />)}
-        <li>
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-rule-strong font-semibold text-ink-2 hover:border-chalk hover:text-chalk"
-          >
-            <Plus size={24} /> Yeni proje
-          </button>
-        </li>
-      </ul>
+      {active.length > 0 && <ul className={grid}>{active.map((p) => <ProjectCard key={p.id} project={p} />)}</ul>}
       {done.length > 0 && (
-        <section className="mt-12">
+        <section className={active.length ? "mt-10" : ""}>
           <SectionTitle>Tamamlanan</SectionTitle>
           <ul className={grid}>{done.map((p) => <ProjectCard key={p.id} project={p} />)}</ul>
         </section>
       )}
-      {adding && <NewProject onClose={() => setAdding(false)} />}
     </>
   );
 }
@@ -152,24 +136,31 @@ export function ProjectsView() {
   const tab = useStore((s) => s.projectsTab);
   const setTab = useStore((s) => s.setProjectsTab);
   const project = useStore((s) => s.collections.find((c) => c.id === s.openProjectId));
+  const [adding, setAdding] = useState(false);
   if (project) return <ProjectDetail key={project.id} project={project} />;
+  const add = () => setAdding(true);
 
   return (
     <>
-      <PageHeader title="Projeler" />
-      <Tabs
+      <PageHeader
+        title="Projeler"
+        leading={tab !== "map" && <Button variant="text" onClick={add}>{tab === "projects" ? "Yeni proje" : "Yeni malzeme"}</Button>}
+      />
+      <Segmented
         label="Projeler bölümü"
         value={tab}
-        onChange={setTab}
+        onChange={(t) => { setAdding(false); setTab(t); }}
+        className="mb-5 sm:max-w-[400px]"
         options={[
           { value: "projects", label: "Projeler" },
           { value: "materials", label: "Malzemeler" },
           { value: "map", label: "Harita" },
         ]}
       />
-      {tab === "projects" && <ProjectGrid />}
-      {tab === "materials" && <MaterialsTab />}
+      {tab === "projects" && <ProjectGrid onAdd={add} />}
+      {tab === "materials" && <MaterialsTab adding={adding} setAdding={setAdding} />}
       {tab === "map" && <MapTab />}
+      {adding && tab === "projects" && <NewProject onClose={() => setAdding(false)} />}
     </>
   );
 }

@@ -7,7 +7,7 @@ import { hasPendingWrite } from "@/lib/db-storage";
 import { dateKey } from "@/lib/dates";
 import { useHashRoute } from "@/lib/use-hash-route";
 import { IntroScreen } from "@/components/intro/intro-screen";
-import { BottomNav, MobileHeader, Sidebar } from "@/components/shell/nav";
+import { BottomNav, SaveError, Sidebar } from "@/components/shell/nav";
 import { Capture } from "@/components/shell/capture";
 import { Search } from "@/components/shell/search";
 import { Toasts } from "@/components/shell/toasts";
@@ -88,10 +88,10 @@ function App() {
   const View = VIEWS[view];
 
   return (
-    <div className="mx-auto flex max-w-[1440px]">
+    <div className="flex">
       <Sidebar />
-      <main className="min-w-0 flex-1 px-4 pb-[calc(var(--nav-h)+96px)] lg:px-10 lg:pt-8">
-        <MobileHeader />
+      <main className="mx-auto min-w-0 max-w-[1240px] flex-1 px-4 pb-[calc(var(--nav-h)+72px)] lg:px-10">
+        <SaveError />
         <FocusTimer />
         <View />
       </main>

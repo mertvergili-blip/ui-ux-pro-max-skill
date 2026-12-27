@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Plus } from "lucide-react";
 import { useStore, type Task } from "@/lib/store";
 import { useUndoStore } from "@/lib/undo-toast";
 import { haptics } from "@/lib/haptics";
@@ -33,9 +33,9 @@ export function CheckCircle({
       className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
     >
       <span
-        className={`flex items-center justify-center rounded-full border-2 transition-colors ${
-          small ? "h-5 w-5" : "h-6 w-6"
-        } ${done ? "border-chalk bg-chalk text-white" : "border-rule-strong group-hover:border-chalk"}`}
+        className={`flex items-center justify-center rounded-full border-[1.5px] transition-colors ${
+          small ? "h-5 w-5" : "h-[23px] w-[23px]"
+        } ${done ? "border-tint bg-tint text-white" : "border-ink-3/60 group-hover:border-tint"}`}
       >
         {done && <Check size={small ? 12 : 15} strokeWidth={3} />}
       </span>
@@ -142,7 +142,7 @@ function Editor({ task, onClose }: { task: Task; onClose: () => void }) {
           </select>
         )}
       </div>
-      <div className="-ml-4 flex flex-wrap">
+      <div className="-ml-2 flex flex-wrap gap-x-3">
         <Button variant="text" onClick={() => startFocusTask(task.id, 15)}>15 dk odaklan</Button>
         <Button variant="text" onClick={split} disabled={busy}>{busy ? "Bölünüyor…" : "Adımlara böl"}</Button>
         <Button variant="danger" onClick={remove}>Sil</Button>
@@ -167,24 +167,24 @@ export function TaskRow({ task, showProject = true }: { task: Task; showProject?
   ].filter(Boolean);
 
   return (
-    <li className="border-b border-rule last:border-0">
+    <li className="relative before:absolute before:bottom-0 before:left-12 before:right-0 before:h-px before:bg-rule last:before:hidden">
       <div className="flex items-center pl-1">
         <CheckCircle done={task.done} label={task.text} onClick={() => toggleTask(task.id)} />
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 py-2 pr-3 text-left"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2.5 pr-3.5 text-left"
         >
           <span className="min-w-0 flex-1">
             <span className={`block ${task.done ? "text-ink-3 line-through" : ""}`}>{task.text}</span>
             {(meta.length > 0 || (showProject && project)) && (
-              <span className={`block text-[14px] ${late ? "text-danger" : "text-ink-3"}`}>
+              <span className={`block text-[15px] ${late ? "text-danger" : "text-ink-3"}`}>
                 {[...meta, showProject ? project?.name : null].filter(Boolean).join(" · ")}
               </span>
             )}
           </span>
-          <ChevronDown size={18} className={`shrink-0 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`} />
+          <ChevronDown size={18} className={`shrink-0 text-ink-3/70 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
       </div>
       {open && (
@@ -208,17 +208,18 @@ export function AddTask({ dueDate, projectId }: { dueDate?: string; projectId?: 
         addTask(text.trim(), { dueDate, projectId });
         setText("");
       }}
-      className="flex items-center gap-2 p-2"
+      className="flex items-center pl-1 pr-2"
     >
+      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center text-tint"><Plus size={22} /></span>
       <input
         aria-label="Görev ekle"
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="Görev ekle"
         enterKeyHint="done"
-        className="min-h-11 min-w-0 flex-1 rounded-control bg-transparent px-3 text-[16px] placeholder:text-ink-3 focus:bg-paper focus:outline-none"
+        className="min-h-12 min-w-0 flex-1 bg-transparent placeholder:text-ink-3 focus:outline-none"
       />
-      {text.trim() && <Button type="submit" variant="primary">Ekle</Button>}
+      {text.trim() && <Button type="submit" variant="text" className="font-semibold">Ekle</Button>}
     </form>
   );
 }

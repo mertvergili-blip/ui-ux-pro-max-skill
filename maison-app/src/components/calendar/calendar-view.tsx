@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useStore, byTime, eventKey } from "@/lib/store";
 import { addDays, dateKey, format, fromKey, weekOf } from "@/lib/dates";
 import { parseCapture } from "@/lib/parse-capture";
@@ -16,9 +16,9 @@ interface Item {
 }
 
 const ITEM_STYLE = {
-  event: "bg-chalk-soft text-chalk-deep",
-  task: "bg-sunk text-ink",
-  deadline: "bg-danger text-white",
+  event: "bg-tint-soft",
+  task: "bg-sunk",
+  deadline: "bg-[#d1261d] text-white",
 };
 
 function monthDays(month: string): string[] {
@@ -36,7 +36,7 @@ function AddEvent({ date }: { date: string }) {
   const [time, setTime] = useState("");
   return (
     <form
-      className="flex flex-wrap gap-2"
+      className="sheet flex items-center gap-2 pl-1 pr-2"
       onSubmit={(e) => {
         e.preventDefault();
         if (!text.trim()) return;
@@ -46,12 +46,14 @@ function AddEvent({ date }: { date: string }) {
         setTime("");
       }}
     >
-      <input aria-label="Etkinlik" value={text} onChange={(e) => setText(e.target.value)} placeholder="Etkinlik ekle" className="field min-w-0 !w-auto flex-1" />
-      <label className="flex items-center gap-2 text-[15px]">
-        Saat
-        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="field !w-auto" />
-      </label>
-      {text.trim() && <Button type="submit" variant="primary">Ekle</Button>}
+      <span aria-hidden className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-tint"><Plus size={22} /></span>
+      <input aria-label="Etkinlik ekle" value={text} onChange={(e) => setText(e.target.value)} placeholder="Etkinlik ekle" className="min-h-12 min-w-0 flex-1 bg-transparent placeholder:text-ink-3 focus:outline-none" />
+      {text.trim() && (
+        <>
+          <input type="time" aria-label="Saat" value={time} onChange={(e) => setTime(e.target.value)} className="field !min-h-9 !w-auto !py-1" />
+          <Button type="submit" variant="text" className="font-semibold">Ekle</Button>
+        </>
+      )}
     </form>
   );
 }
@@ -92,22 +94,25 @@ export function CalendarView() {
 
   return (
     <>
-      <PageHeader title={format(month, { month: "long", year: "numeric" })}>
-        <div className="flex items-center gap-1">
-          <IconButton label="Önceki ay" onClick={() => shiftMonth(-1)}><ChevronLeft size={22} /></IconButton>
-          <Button onClick={() => setSelected(today)}>Bugün</Button>
-          <IconButton label="Sonraki ay" onClick={() => shiftMonth(1)}><ChevronRight size={22} /></IconButton>
-        </div>
-      </PageHeader>
+      <PageHeader
+        title={format(month, { month: "long", year: "numeric" })}
+        leading={
+          <>
+            <IconButton label="Önceki ay" onClick={() => shiftMonth(-1)}><ChevronLeft size={24} /></IconButton>
+            <IconButton label="Sonraki ay" onClick={() => shiftMonth(1)}><ChevronRight size={24} /></IconButton>
+          </>
+        }
+        actions={<Button variant="text" onClick={() => setSelected(today)}>Bugün</Button>}
+      />
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="sheet h-fit min-w-0 overflow-hidden">
+        <div className="sheet h-fit min-w-0 overflow-hidden max-sm:-mx-4 max-sm:rounded-none max-sm:!bg-transparent">
           <div aria-hidden className="grid grid-cols-7 border-b border-rule">
             {weekOf(today).map((d) => (
-              <span key={d} className="py-2 text-center text-[13px] text-ink-3">{format(d, { weekday: "short" })}</span>
+              <span key={d} className="py-2 text-center text-[12px] font-medium text-ink-3">{format(d, { weekday: "short" })}</span>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-px bg-rule">
+          <div className="grid grid-cols-7">
             {monthDays(month).map((day) => {
               const items = byDay.get(day) ?? [];
               const outside = day.slice(0, 7) !== month.slice(0, 7);
@@ -119,25 +124,25 @@ export function CalendarView() {
                   onClick={() => setSelected(day)}
                   aria-pressed={active}
                   aria-label={`${format(day, { day: "numeric", month: "long", weekday: "long" })}${items.length ? `, ${items.length} kayıt` : ""}`}
-                  className={`relative flex h-[58px] min-w-0 flex-col items-center gap-1 p-1 sm:h-[104px] sm:items-stretch sm:p-1.5 ${
-                    outside ? "bg-paper text-ink-3" : "bg-sheet"
-                  } ${active ? "z-[1] outline-2 -outline-offset-2 outline-chalk" : "hover:bg-chalk-soft/50"}`}
+                  className={`relative flex h-[56px] min-w-0 flex-col items-center gap-0.5 border-t border-rule p-1 sm:h-[104px] sm:items-stretch sm:p-1.5 ${
+                    outside ? "text-ink-3 opacity-60" : ""
+                  } `}
                 >
                   <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-full text-[15px] tabular-nums ${
-                      day === today ? "bg-chalk font-semibold text-white" : ""
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-[18px] tabular-nums sm:h-7 sm:w-7 sm:text-[15px] ${
+                      active ? (day === today ? "bg-tint font-semibold text-white" : "bg-ink font-semibold text-paper") : day === today ? "font-semibold text-tint" : ""
                     }`}
                   >
                     {Number(day.slice(8))}
                   </span>
                   <span aria-hidden className="flex gap-[3px] sm:hidden">
                     {items.slice(0, 4).map((i) => (
-                      <span key={i.id} className={`h-1.5 w-1.5 rounded-full ${i.kind === "deadline" ? "bg-danger" : i.kind === "event" ? "bg-chalk" : "bg-ink-3"}`} />
+                      <span key={i.id} className={`h-[5px] w-[5px] rounded-full ${i.kind === "deadline" ? "bg-danger" : i.kind === "event" ? "bg-tint" : "bg-ink-3"}`} />
                     ))}
                   </span>
                   <span aria-hidden className="hidden flex-col gap-0.5 sm:flex">
                     {items.slice(0, items.length > 2 ? 1 : 2).map((i) => (
-                      <span key={i.id} className={`truncate rounded-[5px] px-1.5 py-0.5 text-left text-[13px] leading-snug ${ITEM_STYLE[i.kind]}`}>{i.text}</span>
+                      <span key={i.id} className={`truncate rounded-[4px] px-1.5 py-0.5 text-left text-[12px] leading-snug ${ITEM_STYLE[i.kind]}`}>{i.text}</span>
                     ))}
                     {items.length > 2 && <span className="px-1.5 text-left text-[13px] text-ink-2">+{items.length - 1} kayıt</span>}
                   </span>
@@ -151,7 +156,7 @@ export function CalendarView() {
           <SectionTitle>{format(selected, { day: "numeric", month: "long", weekday: "long" })}</SectionTitle>
           <div className="flex flex-col gap-4">
             {deadlines.map((p) => (
-              <button key={p.id} type="button" onClick={() => openProject(p.id)} className="rounded-control bg-danger px-4 py-3 text-left font-semibold text-white">
+              <button key={p.id} type="button" onClick={() => openProject(p.id)} className="sheet flex min-h-11 items-center gap-3 px-4 text-left font-semibold text-danger">
                 {p.name} teslimi
               </button>
             ))}

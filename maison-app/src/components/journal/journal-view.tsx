@@ -7,7 +7,7 @@ import { localEditorLetter } from "@/lib/journal-letter";
 import { computeQuarterlyStats, localQuarterlyReview } from "@/lib/quarterly-review";
 import { selectCurrentStreak } from "@/lib/streak";
 import { addDays, dateKey, format, relativeDay } from "@/lib/dates";
-import { Button, IconButton, PageHeader, SectionTitle, Tabs } from "@/components/ui";
+import { Button, IconButton, PageHeader, SectionTitle, Segmented } from "@/components/ui";
 import { MoodPicker } from "./mood-picker";
 import { NotesTab } from "./notes-tab";
 
@@ -54,13 +54,13 @@ function Summary() {
     <>
       <section>
         <SectionTitle>Bu hafta</SectionTitle>
-        <p>{letter?.key === key ? letter.text : localEditorLetter(last7)}</p>
+        <p className="sheet p-4">{letter?.key === key ? letter.text : localEditorLetter(last7)}</p>
       </section>
       <section>
         <SectionTitle action={<Button variant="text" onClick={generate} disabled={busy}>{busy ? "Yazılıyor…" : review ? "Yenile" : "Oluştur"}</Button>}>
           Üç aylık değerlendirme
         </SectionTitle>
-        {review && <p>{review}</p>}
+        {review && <p className="sheet p-4">{review}</p>}
       </section>
     </>
   );
@@ -79,11 +79,11 @@ function JournalTab() {
   const past = [...entries].reverse().filter((e) => e.date !== date);
 
   return (
-    <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_330px]">
       <div className="min-w-0">
-        <div className="mb-4 flex items-center gap-1">
-          <IconButton label="Önceki gün" onClick={() => setSelected(addDays(date, -1))} className="-ml-3"><ChevronLeft size={22} /></IconButton>
-          <h2 className="min-w-[150px] text-center text-[19px] font-semibold">{date === today ? "Bugün" : format(date, { weekday: "long", day: "numeric", month: "long" })}</h2>
+        <div className="mb-3 flex items-center justify-between">
+          <IconButton label="Önceki gün" onClick={() => setSelected(addDays(date, -1))}><ChevronLeft size={22} /></IconButton>
+          <h2 className="text-center font-semibold">{date === today ? "Bugün" : format(date, { weekday: "long", day: "numeric", month: "long" })}</h2>
           <IconButton label="Sonraki gün" disabled={date === today} onClick={() => setSelected(addDays(date, 1))}><ChevronRight size={22} /></IconButton>
         </div>
         <MoodPicker date={date} />
@@ -92,10 +92,10 @@ function JournalTab() {
         {past.length > 0 && (
           <section className="mt-8">
             <SectionTitle>Geçmiş</SectionTitle>
-            <ul>
+            <ul className="sheet">
               {past.map((e) => (
-                <li key={e.date} className="border-b border-rule last:border-0">
-                  <button type="button" onClick={() => { setSelected(e.date); window.scrollTo({ top: 0 }); }} className="flex w-full gap-4 py-3 text-left hover:text-chalk">
+                <li key={e.date} className="ml-4 border-b border-rule last:border-0">
+                  <button type="button" onClick={() => { setSelected(e.date); window.scrollTo({ top: 0 }); }} className="flex w-full gap-3 py-3 pr-4 text-left">
                     <span className="w-[84px] shrink-0 text-[15px] text-ink-3">{relativeDay(e.date)}</span>
                     <span className="min-w-0 flex-1">
                       {e.mood && (
@@ -117,7 +117,7 @@ function JournalTab() {
       <div className="flex min-w-0 flex-col gap-8">
         <section>
           <SectionTitle action={streak > 1 && <span className="text-[15px] text-ink-2">{streak} gün üst üste</span>}>Son 30 gün</SectionTitle>
-          <div className="grid grid-cols-10 gap-1.5">
+          <div className="sheet grid grid-cols-10 gap-1.5 p-4">
             {Array.from({ length: 30 }, (_, i) => addDays(today, i - 29)).map((d) => {
               const e = byDate.get(d);
               return (
@@ -127,8 +127,8 @@ function JournalTab() {
                   onClick={() => setSelected(d)}
                   title={format(d, { day: "numeric", month: "long" })}
                   aria-label={`${format(d, { day: "numeric", month: "long" })}${e?.mood ? `, ${MOOD_LABEL[e.mood]}` : e ? ", yazı var" : ", boş"}`}
-                  className={`aspect-square rounded-[5px] ${d === date ? "outline-2 outline-offset-1 outline-chalk" : ""}`}
-                  style={{ background: e?.mood ? MOOD_COLOR[e.mood] : e ? "var(--color-ink-3)" : "var(--color-rule)" }}
+                  className={`aspect-square rounded-full ${d === date ? "outline-2 outline-offset-1 outline-tint" : ""}`}
+                  style={{ background: e?.mood ? MOOD_COLOR[e.mood] : e ? "var(--label-3)" : "var(--fill)" }}
                 />
               );
             })}
@@ -154,7 +154,7 @@ function JournalText({ initial, onChange }: { initial: string; onChange: (text: 
       }}
       placeholder="Aklından ne geçiyor?"
       rows={9}
-      className="field mt-3 resize-y !p-4 text-[17px] leading-relaxed"
+      className="sheet mt-3 block w-full resize-none px-4 py-3 leading-relaxed placeholder:text-ink-3 focus:outline-none"
     />
   );
 }
@@ -165,7 +165,7 @@ export function JournalView() {
   return (
     <>
       <PageHeader title="Günlük" />
-      <Tabs label="Günlük bölümü" value={tab} onChange={setTab} options={[{ value: "journal", label: "Günlük" }, { value: "notes", label: "Notlar" }]} />
+      <Segmented className="mb-5 sm:max-w-[280px]" label="Günlük bölümü" value={tab} onChange={setTab} options={[{ value: "journal", label: "Günlük" }, { value: "notes", label: "Notlar" }]} />
       {tab === "journal" ? <JournalTab /> : <NotesTab />}
     </>
   );

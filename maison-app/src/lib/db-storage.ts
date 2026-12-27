@@ -5,6 +5,7 @@ import { useSaveStatus } from "./save-status";
 const CACHE_KEY = "maison-cache-v2";
 const PENDING_KEY = "maison-pending-v2";
 const DEBOUNCE_MS = 700;
+const RETRY_MS = 15_000;
 
 // Nothing may be written until the saved state has been read. The store
 // boots with empty defaults, and persist() writes on every set(), so an
@@ -32,6 +33,12 @@ function readLocal(key: string): string | null {
   }
 }
 
+// A failed save stays reported until one succeeds.
+function markSaving() {
+  const { status, setStatus } = useSaveStatus.getState();
+  if (status !== "error") setStatus("saving");
+}
+
 async function put(value: string): Promise<boolean> {
   try {
     const res = await fetch("/api/state", {
@@ -54,7 +61,7 @@ async function drain() {
   while (queued !== null) {
     const value = queued;
     queued = null;
-    useSaveStatus.getState().setStatus("saving");
+    markSaving();
     if (await put(value)) {
       if (queued === null) {
         writeLocal(PENDING_KEY, null);
@@ -63,6 +70,8 @@ async function drain() {
     } else {
       queued ??= value;
       useSaveStatus.getState().setStatus("error");
+      clearTimeout(timer);
+      timer = setTimeout(() => void flushPendingWrite(), RETRY_MS);
       return;
     }
   }
@@ -123,7 +132,7 @@ export const dbStorage = {
     queued = value;
     writeLocal(CACHE_KEY, value);
     writeLocal(PENDING_KEY, value);
-    useSaveStatus.getState().setStatus("saving");
+    markSaving();
     clearTimeout(timer);
     timer = setTimeout(() => void flushPendingWrite(), DEBOUNCE_MS);
   },

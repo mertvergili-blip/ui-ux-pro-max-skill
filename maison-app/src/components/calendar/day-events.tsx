@@ -11,9 +11,10 @@ export function DayEvents({ events }: { events: CalendarEvent[] }) {
   return (
     <ul className="sheet">
       {events.map((e) => (
-        <li key={e.id} className="flex min-h-[52px] items-center gap-3 border-b border-rule pl-4 pr-1 last:border-0">
-          <span className="w-12 shrink-0 text-[15px] font-semibold tabular-nums">{e.time ?? "Gün"}</span>
-          <span className="min-w-0 flex-1 py-2">{e.text}</span>
+        <li key={e.id} className="ml-4 flex min-h-11 items-center gap-3 border-b border-rule last:border-0">
+          <span aria-hidden className="h-7 w-1 shrink-0 rounded-full bg-tint" />
+          <span className="min-w-0 flex-1 py-2.5">{e.text}</span>
+          <span className="shrink-0 text-[15px] tabular-nums text-ink-2">{e.time ?? "tüm gün"}</span>
           <IconButton
             label={`${e.text} etkinliğini sil`}
             onClick={() => {
@@ -21,7 +22,7 @@ export function DayEvents({ events }: { events: CalendarEvent[] }) {
               showUndo("Etkinlik silindi", () => restoreCalendarEvent(e));
             }}
           >
-            <Trash2 size={18} />
+            <Trash2 size={18} strokeWidth={1.7} className="text-ink-3" />
           </IconButton>
         </li>
       ))}

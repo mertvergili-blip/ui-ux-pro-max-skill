@@ -32,9 +32,11 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-6">
-      <form onSubmit={submit} className="w-full max-w-[340px]">
-        <h1 className="mb-8 font-serif text-[44px] italic leading-none">Maison</h1>
-        <label htmlFor="password" className="mb-1.5 block text-[15px] font-medium">
+      <form onSubmit={submit} className="w-full max-w-[320px]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon" alt="" width={84} height={84} className="mx-auto mb-4 rounded-[19px]" />
+        <h1 className="mb-7 text-center text-[28px] font-bold tracking-[-0.02em]">Maison</h1>
+        <label htmlFor="password" className="sr-only">
           Şifre
         </label>
         <div className="relative">
@@ -47,12 +49,13 @@ export default function LoginPage() {
             autoComplete="current-password"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "login-error" : undefined}
-            className="field pr-20"
+            placeholder="Şifre"
+            className="field !bg-sheet pr-20"
           />
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="absolute inset-y-0 right-0 px-3 text-[14px] font-medium text-ink-2 hover:text-ink"
+            className="absolute inset-y-0 right-0 px-3 text-[15px] text-tint"
           >
             {visible ? "Gizle" : "Göster"}
           </button>
@@ -65,7 +68,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading || !password}
-          className="mt-5 h-12 w-full rounded-control bg-chalk font-semibold text-white hover:bg-chalk-deep"
+          className="mt-4 h-[50px] w-full rounded-card bg-tint font-semibold text-white active:opacity-60"
         >
           {loading ? "Giriliyor…" : "Giriş yap"}
         </button>

@@ -3,12 +3,13 @@
 import { useMemo, useState } from "react";
 import { useStore, byTime, eventKey, type Task } from "@/lib/store";
 import { addDays, dateKey, daysLeft, format, relativeDay } from "@/lib/dates";
-import { Button, PageHeader, SectionTitle } from "@/components/ui";
+import { ChevronLeft, Settings } from "lucide-react";
+import { Button, IconButton, PageHeader, SectionTitle } from "@/components/ui";
 import { DayEvents } from "@/components/calendar/day-events";
 import { MoodPicker } from "@/components/journal/mood-picker";
-import { AddTask, breakDown, Steps, TaskRow } from "./task-row";
+import { AddTask, breakDown, CheckCircle, Steps, TaskRow } from "./task-row";
 import { FinancePulse } from "./finance-pulse";
-import { WeekTape } from "./week-tape";
+import { WeekStrip } from "./week-strip";
 
 // One task at a time, with the smallest possible first move. Choosing from
 // a list is the part that stalls; this skips it.
@@ -20,45 +21,31 @@ function NextUp({ tasks }: { tasks: Task[] }) {
   if (tasks.length === 0 || focusing) return null;
   const task = tasks[skip % tasks.length];
 
+  const split = async () => {
+    setBusy(true);
+    await breakDown(task).catch(() => {});
+    setBusy(false);
+  };
+
   return (
-    <section aria-label="Sıradaki görev" className="mb-6 rounded-card bg-chalk p-5 text-white sm:p-6">
-      <p className="text-[15px] text-white/85">Şimdi sadece bunu yap</p>
-      <p className="mb-5 mt-1 text-[24px] font-semibold leading-snug tracking-[-0.01em] sm:text-[28px]">{task.text}</p>
-      {task.subtasks?.length ? (
-        <div className="mb-4 rounded-control bg-white p-1 text-ink"><Steps task={task} /></div>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => startFocusTask(task.id, 15)}
-          className="min-h-12 rounded-control bg-white px-5 font-semibold text-chalk hover:bg-chalk-soft"
-        >
-          15 dakika başla
-        </button>
-        {[
-          { label: "Bitti", run: () => toggleTask(task.id) },
-          ...(task.subtasks?.length
-            ? []
-            : [{
-                label: busy ? "Bölünüyor…" : "Adımlara böl",
-                run: async () => {
-                  setBusy(true);
-                  await breakDown(task).catch(() => {});
-                  setBusy(false);
-                },
-              }]),
-          ...(tasks.length > 1 ? [{ label: "Başka göster", run: () => setSkip((n) => n + 1) }] : []),
-        ].map((a) => (
-          <button
-            key={a.label}
-            type="button"
-            disabled={busy}
-            onClick={a.run}
-            className="min-h-12 rounded-control border border-white/50 px-4 font-semibold hover:bg-white/10"
-          >
-            {a.label}
-          </button>
-        ))}
+    <section className="mb-7">
+      <SectionTitle
+        action={tasks.length > 1 && <Button variant="text" onClick={() => setSkip((n) => n + 1)}>Başka göster</Button>}
+      >
+        Sıradaki
+      </SectionTitle>
+      <div className="sheet p-4">
+        <div className="-ml-2.5 -mt-1.5 flex items-start">
+          <CheckCircle done={false} label={`${task.text}, bitti`} onClick={() => toggleTask(task.id)} />
+          <p className="min-w-0 flex-1 pt-2 text-[20px] font-semibold leading-snug tracking-[-0.015em]">{task.text}</p>
+        </div>
+        {task.subtasks?.length ? <div className="-ml-2.5"><Steps task={task} /></div> : null}
+        <div className="mt-3 flex gap-2.5">
+          <Button variant="primary" onClick={() => startFocusTask(task.id, 15)} className="flex-1">15 dk başla</Button>
+          {!task.subtasks?.length && (
+            <Button onClick={split} disabled={busy} className="flex-1">{busy ? "Bölünüyor…" : "Adımlara böl"}</Button>
+          )}
+        </div>
       </div>
     </section>
   );
@@ -85,18 +72,18 @@ function Upcoming() {
       .slice(0, 6);
   }, [events, projects, today]);
 
-  if (items.length === 0) return <p className="text-ink-2">Önümüzdeki 30 gün boş.</p>;
+  if (items.length === 0) return <p className="sheet px-4 py-3 text-ink-2">Önümüzdeki 30 gün boş</p>;
   return (
-    <ul>
+    <ul className="sheet">
       {items.map((i) => (
-        <li key={i.id} className="border-b border-rule last:border-0">
+        <li key={i.id} className="ml-4 border-b border-rule last:border-0">
           <button
             type="button"
             onClick={() => (i.projectId ? openProject(i.projectId) : setSelectedDate(i.date))}
-            className="flex w-full items-baseline gap-3 py-2.5 text-left hover:text-chalk"
+            className="flex min-h-11 w-full items-center gap-3 py-2.5 pr-4 text-left"
           >
             <span className="min-w-0 flex-1">{i.title}</span>
-            <span className={`shrink-0 text-[14px] ${i.projectId ? "font-semibold text-danger" : "text-ink-3"}`}>
+            <span className={`shrink-0 text-[15px] ${i.projectId ? "font-semibold text-danger" : "text-ink-3"}`}>
               {i.projectId ? daysLeft(i.date) : [relativeDay(i.date), i.time].filter(Boolean).join(" ")}
             </span>
           </button>
@@ -111,6 +98,7 @@ export function TodayView() {
   const events = useStore((s) => s.calendarEvents);
   const selected = useStore((s) => s.selectedDate);
   const setSelected = useStore((s) => s.setSelectedDate);
+  const setView = useStore((s) => s.setView);
   const today = dateKey();
   const isToday = selected === today;
   const [showDone, setShowDone] = useState(false);
@@ -123,12 +111,16 @@ export function TodayView() {
 
   return (
     <>
-      <PageHeader title={format(selected, { weekday: "long", day: "numeric", month: "long" })}>
-        {!isToday && <Button onClick={() => setSelected(today)}>Bugüne dön</Button>}
-      </PageHeader>
-      <WeekTape />
+      <PageHeader
+        title={isToday ? "Bugün" : format(selected, { weekday: "long" })}
+        eyebrow={format(selected, isToday ? { day: "numeric", month: "long", weekday: "long" } : { day: "numeric", month: "long", year: "numeric" })}
+        leading={isToday
+          ? <IconButton label="Ayarlar" onClick={() => setView("settings")} className="lg:hidden"><Settings size={22} /></IconButton>
+          : <Button variant="text" onClick={() => setSelected(today)}><ChevronLeft size={22} className="-mx-1" /> Bugün</Button>}
+      />
+      <WeekStrip />
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_330px]">
         <div className="min-w-0">
           {isToday && <NextUp tasks={[...late, ...due, ...undated]} />}
 
@@ -147,7 +139,7 @@ export function TodayView() {
                     variant="text"
                     onClick={() => late.forEach((t) => useStore.getState().updateTask(t.id, { dueDate: today }))}
                   >
-                    Hepsini bugüne al
+                    Bugüne al
                   </Button>
                 }
               >
@@ -181,7 +173,7 @@ export function TodayView() {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-7">
           {selected <= today && (
             <section>
               <SectionTitle>{isToday ? "Nasılsın?" : "Nasıldın?"}</SectionTitle>

@@ -23,12 +23,12 @@ export function FocusTimer() {
   return (
     <section
       aria-label="Odak sayacı"
-      className="sticky top-[max(0.5rem,env(safe-area-inset-top))] z-10 mb-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-ink py-2 pl-5 pr-2 text-white"
+      className="mt-2 flex items-center gap-x-3 rounded-[22px] bg-[#1c1c1e] py-1.5 pl-5 pr-1 text-white"
     >
-      <span className="text-[28px] font-semibold tabular-nums leading-none">{left ? clock : "Süre doldu"}</span>
+      <span className="text-[24px] font-semibold tabular-nums leading-none text-[#ff9f0a]">{left ? clock : "Süre doldu"}</span>
       <span className="min-w-0 flex-1 truncate text-[15px] text-white/80">{task.text}</span>
       <div className="flex items-center">
-        <button type="button" onClick={() => extendFocusTimer(5)} className="min-h-11 rounded-control px-3 text-[15px] font-semibold hover:bg-white/10">
+        <button type="button" onClick={() => extendFocusTimer(5)} className="min-h-11 px-2 text-[15px] font-semibold active:opacity-50">
           +5 dk
         </button>
         <button
@@ -37,11 +37,11 @@ export function FocusTimer() {
             toggleTask(task.id);
             stopFocus();
           }}
-          className="min-h-11 rounded-control px-3 text-[15px] font-semibold hover:bg-white/10"
+          className="min-h-11 px-2 text-[15px] font-semibold active:opacity-50"
         >
           Bitti
         </button>
-        <IconButton label="Sayacı kapat" onClick={stopFocus} className="text-white hover:bg-white/10 hover:text-white">
+        <IconButton label="Sayacı kapat" onClick={stopFocus} className="!text-white/70">
           <X size={19} />
         </IconButton>
       </div>

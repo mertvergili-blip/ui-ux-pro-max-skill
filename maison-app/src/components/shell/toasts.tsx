@@ -12,13 +12,9 @@ function Toast({ id, label }: { id: number; label: string }) {
   }, [id, dismiss]);
 
   return (
-    <div className="rise flex items-center gap-2 rounded-control bg-ink py-1 pl-4 pr-1 text-[15px] text-white shadow-lg">
+    <div className="rise flex items-center rounded-full bg-[#2c2c2e] pl-5 pr-2 text-[15px] text-white shadow-[0_8px_28px_rgb(0_0_0/0.28)]">
       <span className="min-w-0 truncate">{label}</span>
-      <button
-        type="button"
-        onClick={() => runUndo(id)}
-        className="min-h-11 shrink-0 rounded-[8px] px-3 font-semibold text-[#b9c6ff] hover:bg-white/10"
-      >
+      <button type="button" onClick={() => runUndo(id)} className="min-h-11 shrink-0 px-3 font-semibold text-[#409cff]">
         Geri al
       </button>
     </div>
@@ -30,9 +26,9 @@ export function Toasts() {
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed bottom-[calc(var(--nav-h)+16px)] left-4 right-[88px] z-30 flex flex-col items-start gap-2 *:pointer-events-auto *:max-w-full lg:left-1/2 lg:right-auto lg:-translate-x-1/2"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--nav-h)+14px)] z-30 flex justify-center *:pointer-events-auto *:max-w-full"
     >
-      {queue.slice(-2).map((p) => (
+      {queue.slice(-1).map((p) => (
         <Toast key={p.id} id={p.id} label={p.label} />
       ))}
     </div>
