@@ -202,7 +202,7 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
             else e.target.value = project.name;
           }}
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          className="w-full bg-transparent text-[34px] font-semibold leading-[1.15] tracking-[-0.035em] focus:outline-none"
+          className="w-full bg-transparent text-[36px] font-medium leading-[1.12] tracking-[-0.045em] focus:outline-none"
         />
         <input
           aria-label="Açıklama"

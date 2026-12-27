@@ -58,7 +58,12 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className={`flex rounded-full bg-[#161618] p-1 ${className}`}>
+    <div role="group" aria-label={label} className={`relative flex rounded-full bg-[#161618] p-1 shadow-[inset_0_1px_2px_rgb(0_0_0/0.6)] ${className}`}>
+      <span
+        aria-hidden
+        className="absolute inset-y-1 left-1 rounded-full bg-white transition-transform duration-[380ms] ease-(--spring)"
+        style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${options.findIndex((o) => o.value === value) * 100}%)` }}
+      />
       {options.map((o) => (
         <button
           key={o.value}
@@ -66,7 +71,7 @@ export function Segmented<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={`relative min-h-9 min-w-0 flex-1 rounded-full px-3 text-[14px] transition-colors after:absolute after:-inset-y-1.5 after:inset-x-0 ${
-            value === o.value ? "bg-white font-semibold text-black" : "font-medium text-ink-2"
+            value === o.value ? "font-semibold text-black" : "font-medium text-ink-2"
           }`}
         >
           {o.label}
@@ -130,7 +135,7 @@ export function PageHeader({
       </div>
       <header className="mb-3">
         {eyebrow && <p className="text-[15px] font-semibold text-ink-3">{eyebrow}</p>}
-        <h1 className="text-[38px] font-semibold leading-[1.1] tracking-[-0.035em]">{title}</h1>
+        <h1 className="text-[40px] font-medium leading-[1.08] tracking-[-0.045em]">{title}</h1>
         <div ref={mark} />
       </header>
     </>
@@ -140,7 +145,7 @@ export function PageHeader({
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-1.5 flex min-h-11 px-1 items-center justify-between gap-3">
-      <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{children}</h2>
+      <h2 className="text-[20px] font-medium tracking-[-0.025em]">{children}</h2>
       {action}
     </div>
   );
@@ -151,7 +156,7 @@ export function Empty({ icon, title, action }: { icon: ReactNode; title: string;
   return (
     <div className="flex min-h-[46dvh] flex-col items-center justify-center gap-3 text-center">
       <span className="text-ink-3">{icon}</span>
-      <p className="text-[20px] font-semibold tracking-[-0.02em]">{title}</p>
+      <p className="text-[20px] font-medium tracking-[-0.025em]">{title}</p>
       {action}
     </div>
   );

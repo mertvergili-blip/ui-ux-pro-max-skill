@@ -33,7 +33,7 @@ function NextUp({ tasks }: { tasks: Task[] }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
           <h2 className="text-[15px] font-medium text-white/85">Sıradaki</h2>
-          <p className="mt-1 text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] lg:text-[34px]">{task.text}</p>
+          <p className="mt-1 text-[27px] font-medium leading-[1.12] tracking-[-0.04em] lg:text-[36px]">{task.text}</p>
         </div>
         {tasks.length > 1 && (
           <IconButton label="Başka göster" onClick={() => setSkip((n) => n + 1)} className="bg-black/35"><Shuffle size={18} /></IconButton>
@@ -43,12 +43,12 @@ function NextUp({ tasks }: { tasks: Task[] }) {
       <p className="mt-4 flex items-baseline justify-center gap-2 lg:mt-8"><span className="dot text-[58px] lg:text-[72px]">15</span><span className="text-white/80">dk</span></p>
       <Ruler value={0.25} count={61} className="mt-2" />
       <div className="mt-4 flex items-center gap-2.5">
-        <button type="button" onClick={() => startFocusTask(task.id, 15)} className="flex h-14 flex-1 items-center justify-between rounded-full bg-white/14 pl-6 pr-1.5 text-[17px] font-semibold transition-opacity active:opacity-60">
+        <button type="button" onClick={() => startFocusTask(task.id, 15)} className="flex h-14 flex-1 items-center justify-between rounded-full bg-white/12 pl-6 shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.2)] pr-1.5 text-[17px] font-medium transition-opacity active:opacity-60">
           Başla
           <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black"><Play size={18} fill="currentColor" /></span>
         </button>
         {!task.subtasks?.length && (
-          <IconButton label={busy ? "Bölünüyor" : "Adımlara böl"} onClick={split} disabled={busy} className="!h-14 !w-14 bg-white/14"><ListTree size={20} /></IconButton>
+          <IconButton label={busy ? "Bölünüyor" : "Adımlara böl"} onClick={split} disabled={busy} className="!h-14 !w-14 bg-white/12 shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.2)]"><ListTree size={20} /></IconButton>
         )}
       </div>
       <div className="mt-2 flex justify-center">

@@ -33,7 +33,7 @@ function News({ item, lead, matches }: { item: RunwayNewsItem; lead: boolean; ma
         )}
         <span className="block p-5 lg:p-7">
           {item.source && <span className="mb-1 block text-[13px] font-semibold text-ink-3">{item.source}</span>}
-          <span className={`block font-semibold leading-[1.18] tracking-[-0.025em] ${lead ? "text-[24px] lg:text-[28px]" : "text-[19px]"}`}>{item.title}</span>
+          <span className={`block font-medium leading-[1.16] tracking-[-0.03em] ${lead ? "text-[24px] lg:text-[28px]" : "text-[19px]"}`}>{item.title}</span>
           {item.sub && <span className="mt-1.5 line-clamp-3 text-[15px] text-ink-2">{item.sub}</span>}
           <span className="mt-2.5 block text-[13px] text-ink-3">
             {[item.tag, matches?.length ? `${matches.join(", ")} ile ilgili` : null].filter(Boolean).join(" · ")}

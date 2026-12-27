@@ -93,7 +93,9 @@ function App() {
       <main className="mx-auto min-w-0 max-w-[1240px] flex-1 px-4 pb-[calc(var(--nav-h)+72px)] lg:px-10">
         <SaveError />
         <FocusTimer />
-        <View />
+        <div key={view} className="settle">
+          <View />
+        </div>
       </main>
       <BottomNav />
       <Toasts />

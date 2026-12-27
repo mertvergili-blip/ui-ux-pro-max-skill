@@ -35,7 +35,7 @@ export default function LoginPage() {
       <form onSubmit={submit} className="w-full max-w-[320px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon" alt="" width={84} height={84} className="mx-auto mb-5 rounded-[24px]" />
-        <h1 className="mb-7 text-center text-[28px] font-semibold tracking-[-0.03em]">Maison</h1>
+        <h1 className="mb-7 text-center text-[28px] font-medium tracking-[-0.04em]">Maison</h1>
         <label htmlFor="password" className="sr-only">
           Şifre
         </label>
@@ -68,7 +68,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading || !password}
-          className="mt-3 h-14 w-full rounded-full bg-tint font-semibold text-black active:opacity-60"
+          className="mt-3 h-14 w-full rounded-full bg-tint font-semibold text-black disabled:bg-white/12 disabled:text-white disabled:opacity-60 active:opacity-60"
         >
           {loading ? "Giriliyor…" : "Giriş yap"}
         </button>

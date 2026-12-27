@@ -72,9 +72,15 @@ export function BottomNav() {
   const current = useStore((s) => s.currentView);
   const setView = useStore((s) => s.setView);
   const setCaptureOpen = useStore((s) => s.setCaptureOpen);
+  const index = VIEWS.findIndex((v) => v.view === current);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-[calc(var(--nav-h)+36px)] items-end justify-center gap-2.5 bg-gradient-to-t from-black from-35% to-transparent px-4 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
-      <nav aria-label="Alt gezinme" className="pointer-events-auto flex rounded-full bg-[#1b1b1e] p-1.5 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-[calc(var(--nav-h)+36px)] items-end justify-center gap-2.5 bg-gradient-to-t from-black from-40% to-transparent px-4 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
+      <nav aria-label="Alt gezinme" className="glass pointer-events-auto relative flex rounded-full p-1.5">
+        <span
+          aria-hidden
+          className={`absolute left-1.5 top-1.5 h-12 w-[clamp(44px,13vw,52px)] rounded-full bg-white transition-[transform,opacity] duration-[420ms] ease-(--spring) ${index < 0 ? "opacity-0" : ""}`}
+          style={{ transform: `translateX(${Math.max(0, index) * 100}%)` }}
+        />
         {VIEWS.map(({ view, label, icon: IconEl }) => (
           <button
             key={view}
@@ -85,8 +91,8 @@ export function BottomNav() {
               setView(view);
             }}
             aria-current={current === view ? "page" : undefined}
-            className={`flex h-12 w-[clamp(44px,13vw,52px)] items-center justify-center rounded-full transition-colors ${
-              current === view ? "bg-white text-black" : "text-ink-2"
+            className={`relative flex h-12 w-[clamp(44px,13vw,52px)] items-center justify-center rounded-full transition-colors ${
+              current === view ? "text-black" : "text-ink-2"
             }`}
           >
             <IconEl size={21} strokeWidth={1.9} />
@@ -97,7 +103,7 @@ export function BottomNav() {
         type="button"
         aria-label="Ekle"
         onClick={() => setCaptureOpen(true)}
-        className="pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-tint text-black transition-transform active:scale-95"
+        className="pointer-events-auto flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-full bg-tint text-black shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.8),0_12px_32px_rgb(0_0_0/0.5)] transition-transform duration-200 active:scale-92"
       >
         <Plus size={26} strokeWidth={2.2} />
       </button>

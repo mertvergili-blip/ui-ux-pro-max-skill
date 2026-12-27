@@ -104,7 +104,7 @@ function ProjectCard({ project }: { project: CollectionFolder }) {
       >
         <span className="flex h-[72px] shrink-0 items-start justify-between gap-3">
           <span className="min-w-0">
-            <span className="line-clamp-2 text-[24px] font-semibold leading-[1.12] tracking-[-0.03em]">{project.name}</span>
+            <span className="-mt-1 line-clamp-2 pt-1 text-[25px] font-medium leading-[1.1] tracking-[-0.04em]">{project.name}</span>
             <span className="mt-0.5 block truncate text-[14px] text-white/85">{open ? `${open} görev` : project.sub || (done ? "Tamamlandı" : "Görev yok")}</span>
           </span>
           {days !== null && (

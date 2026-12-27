@@ -12,7 +12,7 @@ function Toast({ id, label }: { id: number; label: string }) {
   }, [id, dismiss]);
 
   return (
-    <div className="rise flex items-center rounded-full bg-[#2a2a2e] pl-5 pr-2 text-[15px] text-white shadow-[0_8px_28px_rgb(0_0_0/0.28)]">
+    <div className="rise flex items-center rounded-full glass pl-5 pr-2 text-[15px] text-white">
       <span className="min-w-0 truncate">{label}</span>
       <button type="button" onClick={() => runUndo(id)} className="min-h-11 shrink-0 px-3 font-semibold text-tint">
         Geri al
