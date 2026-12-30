@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+/* One dark room: black ground with a faint dot grid, cards lit from their
+   rims, dot-matrix numerals, a single lime signal colour. */
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --font-dot: var(--font-doto), ui-monospace, monospace;
+
+  --color-paper: var(--bg);
+  --color-sheet: var(--cell);
+  --color-sunk: var(--fill);
+  --color-rule: var(--separator);
+  --color-ink: var(--label);
+  --color-ink-2: var(--label-2);
+  --color-ink-3: var(--label-3);
+  --color-tint: var(--tint);
+  --color-danger: var(--red);
+  --color-good: var(--green);
+
+  --color-gold: #d9822b;
+  --color-blue: #2f62ff;
+  --color-rose: #d94a94;
+  --color-sage: #3f9b7a;
+  --color-wine: #c01746;
+  --color-bone-dim: #a89c86;
+
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --radius-card: 28px;
+  --radius-control: 18px;
+}
+
+:root {
+  --nav-h: 0px;
+  --r: 30px;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 .2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: dark;
+  --bg: #000000;
+  --cell: #111113;
+  --fill: rgb(255 255 255 / 0.1);
+  --separator: rgb(255 255 255 / 0.09);
+  --label: #ffffff;
+  --label-2: #b9b9c0;
+  --label-3: #96969f;
+  --tint: #eaff2b;
+  --red: #ff6f61;
+  --green: #57d98f;
+  --bar: rgb(0 0 0 / 0.86);
+}
+
+dialog {
+  --bg: #0c0c0e;
+  --cell: #1a1a1d;
+  --bar: rgb(12 12 14 / 0.92);
+}
+
+/* A superellipse needs a larger radius to read as the same roundness. */
+@supports (corner-shape: squircle) {
+  :root {
+    --r: 50px;
+  }
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --nav-h: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-paper) radial-gradient(rgb(255 255 255 / 0.11) 0.7px, transparent 0.9px) 0 0 / 14px 14px;
+    color: var(--color-ink);
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-tint);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-tint);
+    color: black;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.7);
+  }
+}
+
+@layer components {
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--radius-control);
+    background: var(--fill);
+    color: var(--label);
+    font-size: 17px;
+  }
+  /* iOS sizes these to their content and collapses them when empty. */
+  .field[type="date"],
+  .field[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 104px;
+  }
+  .field::placeholder {
+    color: var(--label-3);
+  }
+  .field:focus {
+    outline: 2px solid var(--tint);
+    outline-offset: -2px;
+  }
+  .sheet {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--cell) 93%, white), var(--cell) 90px);
+    border-radius: var(--r);
+    corner-shape: squircle;
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.09),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.05);
+  }
+  dialog .sheet {
+    box-shadow: none;
+  }
+  /* Two related hues travel round the rim and fall off into a dark core.
+     The stops follow an ease curve, and film grain hides any banding. */
+  .glow {
+    --core: color-mix(in oklab, var(--rim) 9%, #040306);
+    --rim-a: color-mix(in oklab, var(--rim) 84%, black);
+    --rim-b: var(--rim-a);
+    background:
+      var(--grain) 0 0 / 90px,
+      radial-gradient(
+        ellipse 74% 70% at 50% 64%,
+        var(--core) 26%,
+        color-mix(in oklab, var(--core) 92%, transparent) 42%,
+        color-mix(in oklab, var(--core) 66%, transparent) 62%,
+        color-mix(in oklab, var(--core) 28%, transparent) 84%,
+        transparent 112%
+      ),
+      linear-gradient(158deg, var(--rim-a) 8%, var(--rim-a) 38%, var(--rim-b) 100%);
+    background-blend-mode: soft-light, normal, normal;
+    border-radius: var(--r);
+    corner-shape: squircle;
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.3),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
+      0 28px 56px -34px color-mix(in oklab, var(--rim) 70%, transparent);
+  }
+  /* A soft light that wanders inside the card. Only its transform moves. */
+  .alive {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .alive::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -30%;
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--rim-b) 80%, transparent), transparent) 100% 0 / 62% 58% no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--rim) 60%, transparent), transparent) 0 100% / 58% 52% no-repeat;
+    animation: wander 16s ease-in-out infinite alternate;
+  }
+  /* A list where every entry is its own object rather than a row in a box. */
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rows > li,
+  .capsule {
+    background: linear-gradient(180deg, #1b1b1f, #121214);
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.1),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.05);
+  }
+  @supports (color: oklch(from red l c h)) {
+    .glow {
+      --rim-b: oklch(from var(--rim) calc(l * 0.8) calc(c * 0.9) calc(h + var(--turn, -30)));
+    }
+  }
+  .glass {
+    background: rgb(30 30 34 / 0.82);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.18),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.08),
+      0 16px 40px rgb(0 0 0 / 0.55);
+  }
+  .dot {
+    font-family: var(--font-dot);
+    font-weight: 700;
+    font-variation-settings: "ROND" 100;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar {
+    background: var(--bar);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+dialog[open] {
+  animation: sheet-in 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+}
+dialog[open]::backdrop {
+  animation: backdrop-in 0.3s ease-out;
+}
+@media (min-width: 640px) {
+  dialog[open] {
+    animation: rise 0.2s ease-out;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes wander {
+  from {
+    transform: translate(-6%, -5%) rotate(-8deg);
+  }
+  to {
+    transform: translate(8%, 9%) rotate(14deg);
+  }
+}
+
+/* Each screen settles in as one piece when you arrive on it. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.settle {
+  animation: settle 0.45s var(--spring);
+}
+@keyframes tick {
+  from {
+    scale: 1 0;
+  }
+}
+.tick {
+  transform-origin: bottom;
+  animation: tick 0.6s 0.1s var(--spring) backwards;
+}
+.rise {
+  animation: rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The entrance keeps its own dark room. */
+.intro {
+  --color-gold: #c4a469;
+  --color-bone-dim: #a89c86;
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #collection-poster-print,
+  #collection-poster-print * {
+    visibility: visible;
+  }
+  #collection-poster-print {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    border: none;
+  }
+}
