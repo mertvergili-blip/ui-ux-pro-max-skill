@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { glow } from "@/components/gauge";
 
 export default function LoginPage() {
   const [password, setPassword] = useState("");
@@ -32,10 +33,10 @@ export default function LoginPage() {
 
   return (
     <main className="relative flex min-h-dvh items-center justify-center px-6">
-      <form onSubmit={submit} className="w-full max-w-[320px]">
+      <form onSubmit={submit} className="glow alive w-full max-w-[360px] p-6 pt-9" style={glow("var(--color-blue)")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon" alt="" width={84} height={84} className="mx-auto mb-5 rounded-[24px]" />
-        <h1 className="mb-7 text-center text-[28px] font-medium tracking-[-0.04em]">Maison</h1>
+        <h1 className="mb-7 text-center text-[34px] font-medium tracking-[-0.04em]">Maison</h1>
         <label htmlFor="password" className="sr-only">
           Şifre
         </label>
@@ -50,12 +51,12 @@ export default function LoginPage() {
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "login-error" : undefined}
             placeholder="Şifre"
-            className="field !min-h-14 !rounded-full !bg-[#161618] !pl-6 pr-20"
+            className="field !min-h-14 !rounded-full !bg-black/45 !pl-6 pr-20"
           />
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="absolute inset-y-0 right-0 px-5 text-[15px] text-ink-2"
+            className="absolute inset-y-0 right-0 px-5 text-[15px] text-white/85"
           >
             {visible ? "Gizle" : "Göster"}
           </button>

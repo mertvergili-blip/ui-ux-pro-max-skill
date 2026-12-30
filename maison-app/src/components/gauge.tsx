@@ -85,3 +85,85 @@ export function Stat({ rim, label, value, unit, children, className = "" }: { ri
     </div>
   );
 }
+
+// Positions are rounded so the server and the browser print the same markup.
+const at = (cx: number, cy: number, r: number, deg: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [Math.round((cx + r * Math.cos(a)) * 100) / 100, Math.round((cy + r * Math.sin(a)) * 100) / 100];
+};
+
+function Ticks({ cx, cy, r, from, sweep, count, lit }: { cx: number; cy: number; r: number; from: number; sweep: number; count: number; lit: number }) {
+  const step = sweep / count;
+  return Array.from({ length: sweep === 360 ? count : count + 1 }, (_, i) => {
+    const hand = i === Math.round(lit);
+    const long = i % 5 === 0;
+    const [x1, y1] = at(cx, cy, r, from + i * step);
+    const [x2, y2] = at(cx, cy, r - (hand ? 24 : long ? 15 : 9), from + i * step);
+    return (
+      <line
+        key={i}
+        x1={x1} y1={y1} x2={x2} y2={y2}
+        strokeLinecap="round"
+        strokeWidth={hand ? 3.5 : 1.3}
+        stroke={hand ? "var(--tint)" : "white"}
+        strokeOpacity={hand || i < lit ? 1 : 0.28}
+        className="transition-[stroke-opacity] duration-200"
+      />
+    );
+  });
+}
+
+// Half a clock face you can drag: how long to work, in five-minute steps.
+export function MinutesDial({ value, onChange }: { value: number; onChange: (minutes: number) => void }) {
+  return (
+    <div className="relative mx-auto w-full max-w-[300px] rounded-[24px] has-focus-visible:outline-2 has-focus-visible:outline-tint">
+      <svg viewBox="0 0 300 138" aria-hidden className="block w-full">
+        <path d="M46 134 A104 104 0 0 1 254 134" fill="none" stroke="white" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="0.1 7" strokeLinecap="round" />
+        <Ticks cx={150} cy={134} r={130} from={-90} sweep={180} count={60} lit={value} />
+      </svg>
+      <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center">
+        <span className="dot text-[62px]">{value}</span>
+        <span className="mt-1 text-[14px] text-white/80">dakika</span>
+      </p>
+      <input
+        type="range"
+        min={5}
+        max={60}
+        step={5}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label="Odak süresi"
+        aria-valuetext={`${value} dakika`}
+        className="absolute inset-0 h-full w-full cursor-grab touch-pan-y opacity-0 active:cursor-grabbing"
+      />
+    </div>
+  );
+}
+
+// A full hour as a clock face; the hand runs back as the time does.
+export function Countdown({ seconds, text }: { seconds: number; text: string }) {
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[272px]">
+      <svg viewBox="0 0 272 272" aria-hidden className="block w-full">
+        <circle cx="136" cy="136" r="104" fill="none" stroke="white" strokeOpacity="0.35" strokeWidth="1.4" strokeDasharray="0.1 7" strokeLinecap="round" />
+        <Ticks cx={136} cy={136} r={133} from={0} sweep={360} count={60} lit={Math.min(59, Math.ceil(seconds / 60))} />
+      </svg>
+      <p className="absolute inset-0 flex items-center justify-center"><Figure text={text} className="text-[60px]" /></p>
+    </div>
+  );
+}
+
+// The day travels along the arc and sets on the right.
+export function SunArc({ value }: { value: number }) {
+  const v = Math.max(0, Math.min(1, value));
+  const x = Math.round((8 + v * 124) * 100) / 100;
+  const y = Math.round((44 - Math.sqrt(Math.max(0, 1 - ((x - 70) / 62) ** 2)) * 36) * 100) / 100;
+  return (
+    <svg viewBox="0 0 140 52" preserveAspectRatio="xMinYMid meet" aria-hidden className="block h-[52px] w-full max-w-[180px]">
+      <path d="M8 44 A62 36 0 0 1 132 44" fill="none" stroke="white" strokeOpacity="0.75" strokeWidth="1.3" strokeDasharray="0.1 5" strokeLinecap="round" />
+      <path d="M0 44 H140" stroke="white" strokeOpacity="0.35" strokeWidth="0.8" />
+      <circle cx={x} cy={y} r="8" fill="var(--tint)" opacity="0.25" />
+      <circle cx={x} cy={y} r="4.2" fill="var(--tint)" />
+    </svg>
+  );
+}

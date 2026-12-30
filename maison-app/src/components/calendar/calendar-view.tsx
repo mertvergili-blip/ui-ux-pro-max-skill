@@ -37,7 +37,7 @@ function AddEvent({ date }: { date: string }) {
   const [time, setTime] = useState("");
   return (
     <form
-      className="sheet flex items-center gap-2 pl-1 pr-2"
+      className="flex min-h-13 items-center gap-2 rounded-[26px] pl-1.5 pr-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] focus-within:shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.55)]"
       onSubmit={(e) => {
         e.preventDefault();
         if (!text.trim()) return;
@@ -163,9 +163,9 @@ export function CalendarView() {
             ))}
             {dayEvents.length > 0 && <DayEvents events={dayEvents} />}
             <AddEvent key={selected} date={selected} />
-            <div className="sheet">
-              <ul>{dayTasks.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
-              <div className={dayTasks.length ? "border-t border-rule" : ""}><AddTask dueDate={selected} /></div>
+            <div>
+              {dayTasks.length > 0 && <ul className="rows mb-1.5">{dayTasks.map((t) => <TaskRow key={t.id} task={t} />)}</ul>}
+              <AddTask dueDate={selected} />
             </div>
           </div>
         </section>

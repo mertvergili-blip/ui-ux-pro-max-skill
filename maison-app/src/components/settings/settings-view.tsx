@@ -13,7 +13,7 @@ function Row({ icon, title, detail, children }: { icon: React.ReactNode; title: 
   return (
     <li className="flex items-center gap-4 pl-4">
       <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10">{icon}</span>
-      <div className="flex min-h-[76px] min-w-0 flex-1 items-center gap-3 border-b border-rule py-3 pr-3 in-[li:last-child]:border-0">
+      <div className="flex min-h-[76px] min-w-0 flex-1 items-center gap-3 py-3 pr-3">
         <div className="min-w-0 flex-1">
           <h2>{title}</h2>
           {detail && <p className="text-[13px] text-ink-3">{detail}</p>}
@@ -127,7 +127,7 @@ export function SettingsView() {
         title="Ayarlar"
         leading={<Button onClick={() => setView("today")} className="!pl-3.5 lg:!hidden"><ChevronLeft size={20} /> Bugün</Button>}
       />
-      <ul className="sheet">
+      <ul className="rows">
         <Notifications />
         <Row icon={<HardDriveDownload size={17} />} title="Yedek" detail="Görev, not, günlük ve proje kayıtların. Fotoğraflar dahil değil.">
           <Button onClick={backup}>İndir</Button>

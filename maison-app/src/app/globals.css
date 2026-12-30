@@ -167,6 +167,36 @@ dialog {
       inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
       0 28px 56px -34px color-mix(in oklab, var(--rim) 70%, transparent);
   }
+  /* A soft light that wanders inside the card. Only its transform moves. */
+  .alive {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .alive::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -30%;
+    background:
+      radial-gradient(closest-side, color-mix(in oklab, var(--rim-b) 80%, transparent), transparent) 100% 0 / 62% 58% no-repeat,
+      radial-gradient(closest-side, color-mix(in oklab, var(--rim) 60%, transparent), transparent) 0 100% / 58% 52% no-repeat;
+    animation: wander 16s ease-in-out infinite alternate;
+  }
+  /* A list where every entry is its own object rather than a row in a box. */
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rows > li,
+  .capsule {
+    background: linear-gradient(180deg, #1b1b1f, #121214);
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px 0.5px rgb(255 255 255 / 0.1),
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.05);
+  }
   @supports (color: oklch(from red l c h)) {
     .glow {
       --rim-b: oklch(from var(--rim) calc(l * 0.8) calc(c * 0.9) calc(h + var(--turn, -30)));
@@ -230,6 +260,15 @@ dialog[open]::backdrop {
     transform: translateY(12px);
   }
 }
+@keyframes wander {
+  from {
+    transform: translate(-6%, -5%) rotate(-8deg);
+  }
+  to {
+    transform: translate(8%, 9%) rotate(14deg);
+  }
+}
+
 /* Each screen settles in as one piece when you arrive on it. */
 @keyframes settle {
   from {

@@ -54,9 +54,9 @@ function Notes({ project }: { project: CollectionFolder }) {
         <textarea aria-label="Not" value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Not yaz" className="block w-full resize-none bg-transparent px-5 py-4 placeholder:text-ink-3 focus:outline-none" />
         {text.trim() && <div className="flex justify-end px-2"><Button type="submit" variant="text" className="font-semibold">Notu kaydet</Button></div>}
       </form>
-      <ul className={notes.length ? "sheet" : ""}>
+      <ul className={notes.length ? "rows" : ""}>
         {notes.map((n) => (
-          <li key={n.id} className="ml-5 border-b border-rule pt-3 last:border-0">
+          <li key={n.id} className="pl-5 pr-1 pt-4">
             <p className="whitespace-pre-wrap pr-4">{n.text}</p>
             {n.insight && n.insightSource === "ai" && <p className="mt-1 text-[15px] text-ink-2">{n.insight}</p>}
             <div className="flex items-center gap-1 text-[15px] text-ink-3">
@@ -142,9 +142,9 @@ function Lessons({ project }: { project: CollectionFolder }) {
   return (
     <section>
       <SectionTitle>İşe yaramayanlar</SectionTitle>
-      <ul className={logs.length ? "sheet" : ""}>
+      <ul className={logs.length ? "rows" : ""}>
         {logs.map((l) => (
-          <li key={l.id} className="ml-5 flex items-start gap-2 border-b border-rule last:border-0">
+          <li key={l.id} className="flex items-start gap-2 pl-5 pr-1">
             <p className="min-w-0 flex-1 py-2.5">{l.whatDidntWork}{l.why && <span className="block text-[15px] text-ink-2">{l.why}</span>}</p>
             <IconButton label="Kaydı sil" onClick={() => { removeIterationEntry(l.id); showUndo("Kayıt silindi", () => restoreIterationEntry(l)); }}>
               <Trash2 size={18} strokeWidth={1.7} className="text-ink-3" />
@@ -192,7 +192,7 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
         </Button>
       </div>
 
-      <header className="glow mb-6 mt-1 p-5 lg:p-7" style={glow(project.accent)}>
+      <header className="glow alive mb-6 mt-1 p-5 lg:p-7" style={glow(project.accent)}>
         <input
           aria-label="Proje adı"
           defaultValue={project.name}
@@ -227,9 +227,9 @@ export function ProjectDetail({ project }: { project: CollectionFolder }) {
         <div className="flex min-w-0 flex-col gap-8">
           <section>
             <SectionTitle>Görevler</SectionTitle>
-            <div className="sheet">
-              <ul>{[...tasks].sort((a, b) => Number(a.done) - Number(b.done)).map((t) => <TaskRow key={t.id} task={t} showProject={false} />)}</ul>
-              <div className={tasks.length ? "border-t border-rule" : ""}><AddTask projectId={project.id} /></div>
+            <div>
+              <ul className="rows">{[...tasks].sort((a, b) => Number(a.done) - Number(b.done)).map((t) => <TaskRow key={t.id} task={t} showProject={false} />)}</ul>
+              <div className={tasks.length ? "mt-1.5" : ""}><AddTask projectId={project.id} /></div>
             </div>
           </section>
           <Gallery project={project} />

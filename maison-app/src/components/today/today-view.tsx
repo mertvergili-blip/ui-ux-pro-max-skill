@@ -5,7 +5,7 @@ import { useStore, byTime, eventKey, type Task } from "@/lib/store";
 import { addDays, dateKey, daysBetween, daysLeft, format, relativeDay } from "@/lib/dates";
 import { ChevronLeft, ListTree, Play, Settings, Shuffle } from "lucide-react";
 import { Button, IconButton, PageHeader, SectionTitle } from "@/components/ui";
-import { Dots, Ruler, Stat, glow } from "@/components/gauge";
+import { Dots, MinutesDial, Stat, SunArc, glow } from "@/components/gauge";
 import { DayEvents } from "@/components/calendar/day-events";
 import { MoodPicker } from "@/components/journal/mood-picker";
 import { AddTask, breakDown, Steps, TaskRow } from "./task-row";
@@ -19,6 +19,7 @@ function NextUp({ tasks }: { tasks: Task[] }) {
   const focusing = useStore((s) => Boolean(s.focusTaskId));
   const [skip, setSkip] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [minutes, setMinutes] = useState(15);
   if (tasks.length === 0 || focusing) return null;
   const task = tasks[skip % tasks.length];
 
@@ -29,7 +30,7 @@ function NextUp({ tasks }: { tasks: Task[] }) {
   };
 
   return (
-    <section aria-label="Sıradaki" className="glow mb-2.5 p-5 lg:p-6" style={glow("var(--color-blue)")}>
+    <section aria-label="Sıradaki" className="glow alive mb-2.5 p-5 lg:p-6" style={glow("var(--color-blue)")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
           <h2 className="text-[15px] font-medium text-white/85">Sıradaki</h2>
@@ -40,10 +41,9 @@ function NextUp({ tasks }: { tasks: Task[] }) {
         )}
       </div>
       {task.subtasks?.length ? <div className="-ml-2.5 mt-3"><Steps task={task} /></div> : null}
-      <p className="mt-4 flex items-baseline justify-center gap-2 lg:mt-8"><span className="dot text-[58px] lg:text-[72px]">15</span><span className="text-white/80">dk</span></p>
-      <Ruler value={0.25} count={61} className="mt-2" />
+      <div className="mt-3 lg:mt-6"><MinutesDial value={minutes} onChange={setMinutes} /></div>
       <div className="mt-4 flex items-center gap-2.5">
-        <button type="button" onClick={() => startFocusTask(task.id, 15)} className="flex h-14 flex-1 items-center justify-between rounded-full bg-white/12 pl-6 shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.2)] pr-1.5 text-[17px] font-medium transition-opacity active:opacity-60">
+        <button type="button" onClick={() => startFocusTask(task.id, minutes)} className="flex h-14 flex-1 items-center justify-between rounded-full bg-white/12 pl-6 shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.2)] pr-1.5 text-[17px] font-medium transition-opacity active:opacity-60">
           Başla
           <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-black"><Play size={18} fill="currentColor" /></span>
         </button>
@@ -85,16 +85,16 @@ function Upcoming() {
 
   if (items.length === 0) return <p className="sheet px-5 py-4 text-ink-2">Önümüzdeki 30 gün boş</p>;
   return (
-    <ul className="sheet">
+    <ul className="rows">
       {items.map((i) => (
-        <li key={i.id} className="ml-5 border-b border-rule last:border-0">
+        <li key={i.id} className="pl-5">
           <button
             type="button"
             onClick={() => (i.projectId ? openProject(i.projectId) : setSelectedDate(i.date))}
             className="flex min-h-12 w-full items-center gap-3 py-2.5 pr-5 text-left"
           >
             <span className="min-w-0 flex-1">{i.title}</span>
-            <span className={`shrink-0 text-[15px] ${i.projectId ? "text-danger" : "text-ink-3"}`}>
+            <span className={`shrink-0 text-[15px] ${i.projectId && daysBetween(dateKey(), i.date) <= 3 ? "text-danger" : "text-ink-2"}`}>
               {i.projectId ? daysLeft(i.date) : [relativeDay(i.date), i.time].filter(Boolean).join(" ")}
             </span>
           </button>
@@ -118,7 +118,7 @@ function Glance({ open, done }: { open: number; done: number }) {
       {next && (
         <button type="button" onClick={() => (next.projectId ? openProject(next.projectId) : setSelectedDate(next.date))} className="grid text-left transition-transform active:scale-[0.98]">
           <Stat rim="#e8452a" label={next.title} value={Math.abs(days)} unit={days < 0 ? "gün geçti" : "gün"}>
-            <Ruler value={1 - Math.max(0, days) / 30} count={31} className="!h-4" />
+            <SunArc value={1 - Math.max(0, days) / 30} />
           </Stat>
         </button>
       )}
@@ -178,22 +178,20 @@ export function TodayView() {
               >
                 Geciken
               </SectionTitle>
-              <ul className="sheet">{late.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
+              <ul className="rows">{late.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
             </section>
           )}
 
           <section className="mb-7">
             <SectionTitle>Görevler</SectionTitle>
-            <div className="sheet">
-              <ul>{due.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
-              <div className={due.length ? "border-t border-rule" : ""}><AddTask dueDate={selected} /></div>
-            </div>
+            {due.length > 0 && <ul className="rows mb-1.5">{due.map((t) => <TaskRow key={t.id} task={t} />)}</ul>}
+            <AddTask dueDate={selected} />
             {done.length > 0 && (
               <>
                 <Button variant="text" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)} className="mt-1">
                   {done.length} görev bitti
                 </Button>
-                {showDone && <ul className="sheet">{done.map((t) => <TaskRow key={t.id} task={t} />)}</ul>}
+                {showDone && <ul className="rows">{done.map((t) => <TaskRow key={t.id} task={t} />)}</ul>}
               </>
             )}
           </section>
@@ -201,7 +199,7 @@ export function TodayView() {
           {isToday && undated.length > 0 && (
             <section className="mb-7">
               <SectionTitle>Tarihsiz</SectionTitle>
-              <ul className="sheet">{undated.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
+              <ul className="rows">{undated.map((t) => <TaskRow key={t.id} task={t} />)}</ul>
             </section>
           )}
         </div>

@@ -74,7 +74,7 @@ export function BottomNav() {
   const setCaptureOpen = useStore((s) => s.setCaptureOpen);
   const index = VIEWS.findIndex((v) => v.view === current);
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-[calc(var(--nav-h)+36px)] items-end justify-center gap-2.5 bg-gradient-to-t from-black from-40% to-transparent px-4 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex h-[calc(var(--nav-h)+4px)] items-end justify-center gap-2.5 bg-gradient-to-t from-black from-40% to-transparent px-4 pb-[calc(12px+env(safe-area-inset-bottom))] lg:hidden">
       <nav aria-label="Alt gezinme" className="glass pointer-events-auto relative flex rounded-full p-1.5">
         <span
           aria-hidden

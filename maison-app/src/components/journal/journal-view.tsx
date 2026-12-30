@@ -93,9 +93,9 @@ function JournalTab() {
         {past.length > 0 && (
           <section className="mt-8">
             <SectionTitle>Geçmiş</SectionTitle>
-            <ul className="sheet">
+            <ul className="rows">
               {past.map((e) => (
-                <li key={e.date} className="ml-5 border-b border-rule last:border-0">
+                <li key={e.date} className="pl-5">
                   <button type="button" onClick={() => { setSelected(e.date); window.scrollTo({ top: 0 }); }} className="flex w-full gap-3 py-3.5 pr-5 text-left">
                     <span className="w-[84px] shrink-0 text-[15px] text-ink-3">{relativeDay(e.date)}</span>
                     <span className="min-w-0 flex-1">

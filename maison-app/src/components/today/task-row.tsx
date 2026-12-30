@@ -167,14 +167,14 @@ export function TaskRow({ task, showProject = true }: { task: Task; showProject?
   ].filter(Boolean);
 
   return (
-    <li className="relative before:absolute before:bottom-0 before:left-[52px] before:right-0 before:h-px before:bg-rule last:before:hidden">
+    <li className="overflow-hidden">
       <div className="flex items-center pl-1.5">
         <CheckCircle done={task.done} label={task.text} onClick={() => toggleTask(task.id)} />
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2.5 pr-3.5 text-left"
+          className="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-2.5 pr-3.5 text-left"
         >
           <span className="min-w-0 flex-1">
             <span className={`block ${task.done ? "text-ink-3 line-through" : ""}`}>{task.text}</span>
@@ -208,7 +208,7 @@ export function AddTask({ dueDate, projectId }: { dueDate?: string; projectId?: 
         addTask(text.trim(), { dueDate, projectId });
         setText("");
       }}
-      className="flex items-center pl-1.5 pr-2"
+      className="flex min-h-13 items-center rounded-[26px] pl-1.5 pr-2 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] focus-within:shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.55)]"
     >
       <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-3"><Plus size={22} /></span>
       <input
